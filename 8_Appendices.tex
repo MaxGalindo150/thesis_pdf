@@ -1,369 +1,141 @@
-% % Apéndices para Tesis de Reconstrucción Física-Guiada de Imágenes Fotoacústicas
-% % mediante Redes Neuronales Duales
+% Apéndices para Tesis de Reconstrucción Física-Guiada de Imágenes Fotoacústicas
+% mediante Redes Neuronales Duales
 
+\appendix
 
+\label{chap:apendices}
 
+\section{Definiciones Matemáticas}
+\label{sec:definiciones_matematicas}
 
-% \chapter{Apéndices}
-% \label{chap:apendices}
+Esta sección proporciona las definiciones precisas de las funciones y métricas utilizadas a lo largo del trabajo para evitar ambigüedades en su interpretación.
 
-% \section{Pseudocódigo del Algoritmo de Entrenamiento Dual}
-% \label{sec:pseudocodigo}
+\subsection{Funciones de Pérdida}
+\label{subsec:funciones_perdida}
 
-% El siguiente pseudocódigo detalla el proceso completo de entrenamiento dual propuesto en este trabajo, incluyendo las fases de preentrenamiento individual y fine-tuning con supervisión física.
+\subsubsection{Error Cuadrático Medio (MSE)}
+\label{subsubsec:mse}
 
-% \subsection{Preentrenamiento de la Red Reconstructora}
-% \label{subsec:preentrenamiento_reconstructora}
+El Error Cuadrático Medio (Mean Squared Error, MSE) es una métrica fundamental utilizada para evaluar la discrepancia entre valores predichos y valores objetivo. Para dos tensores $X$ e $Y$ de dimensión $N \times M$, el MSE se define como:
 
-% \begin{algorithm}
-% \caption{Preentrenamiento de la Red Reconstructora}
-% \label{alg:preentrenamiento_reconstructora}
-% \begin{algorithmic}[1]
-% \REQUIRE Conjunto de datos de entrenamiento $D_{\text{train}} = \{(S_i, I_i)\}_{i=1}^N$
-% \REQUIRE Conjunto de datos de validación $D_{val} = \{(S_j, I_j)\}_{j=1}^M$
-% \REQUIRE Hiperparámetros: $learning\_rate$, $batch\_size$, $num\_epochs$
-% \ENSURE Red reconstructora preentrenada $R_\theta$
+\begin{equation}
+    \text{MSE}(X, Y) = \frac{1}{N \times M} \sum_{i=1}^{N} \sum_{j=1}^{M} (X_{i,j} - Y_{i,j})^2
+\end{equation}
 
-% \STATE Inicializar parámetros $\theta$ de la red reconstructora $R_\theta$
-% \FOR{$e = 1$ hasta $num\_epochs$}
-%     \FOR{cada mini-batch $(S_{batch}, I_{batch}) \in D_{train}$}
-%         \STATE Calcular predicciones $\hat{I}_{batch} = R_\theta(S_{batch})$
-%         \STATE Calcular pérdida $L_A = MSE(\hat{I}_{batch}, I_{batch})$
-%         \STATE Actualizar parámetros $\theta$ mediante descenso de gradiente en $L_A$
-%     \ENDFOR
-%     \STATE Evaluar $R_\theta$ en $D_{val}$ y calcular $val\_loss$
-%     \IF{$criterio\_early\_stopping$ cumplido}
-%         \STATE Parar entrenamiento
-%     \ENDIF
-%     \IF{$val\_loss$ no ha mejorado por $patience$ épocas}
-%         \STATE Reducir $learning\_rate$ según scheduler
-%     \ENDIF
-% \ENDFOR
-% \RETURN $R_\theta$
-% \end{algorithmic}
-% \end{algorithm}
+En el contexto de este trabajo:
+\begin{itemize}
+    \item Para imágenes: $\text{MSE}(\hat{I}, I)$ donde $\hat{I}$ es la imagen reconstruida e $I$ la imagen objetivo
+    \item Para señales: $\text{MSE}(\hat{S}, S)$ donde $\hat{S}$ es la señal predicha y $S$ la señal medida
+\end{itemize}
 
-% \subsection{Preentrenamiento de la Red Supervisora}
-% \label{subsec:preentrenamiento_supervisora}
+El MSE penaliza fuertemente las diferencias grandes debido al término cuadrático, siendo sensible a valores atípicos (outliers).
 
-% \begin{algorithm}
-% \caption{Preentrenamiento de la Red Supervisora}
-% \label{alg:preentrenamiento_supervisora}
-% \begin{algorithmic}[1]
-% \REQUIRE Conjunto de datos de entrenamiento $D_{\text{train}} = \{(I_i, S_i)\}_{i=1}^N$
-% \REQUIRE Conjunto de datos de validación $D_{val} = \{(I_j, S_j)\}_{j=1}^M$
-% \REQUIRE Hiperparámetros: $learning\_rate$, $batch\_size$, $num\_epochs$
-% \ENSURE Red supervisora preentrenada $F_\phi$
+\subsubsection{Índice de Similitud Estructural (SSIM)}
+\label{subsubsec:ssim}
 
-% \STATE Inicializar parámetros $\phi$ de la red supervisora $F_\phi$
-% \FOR{$e = 1$ hasta $num\_epochs$}
-%     \FOR{cada mini-batch $(I_{batch}, S_{batch}) \in D_{train}$}
-%         \STATE Calcular predicciones $\hat{S}_{batch} = F_\phi(I_{batch})$
-%         \STATE Calcular pérdida $L_B = MSE(\hat{S}_{batch}, S_{batch})$
-%         \STATE Actualizar parámetros $\phi$ mediante descenso de gradiente en $L_B$
-%     \ENDFOR
-%     \STATE Evaluar $F_\phi$ en $D_{val}$ y calcular $val\_loss$
-%     \IF{$criterio\_early\_stopping$ cumplido}
-%         \STATE Parar entrenamiento
-%     \ENDIF
-%     \IF{$val\_loss$ no ha mejorado por $patience$ épocas}
-%         \STATE Reducir $learning\_rate$ según scheduler
-%     \ENDIF
-% \ENDFOR
-% \RETURN $F_\phi$
-% \end{algorithmic}
-% \end{algorithm}
+El Índice de Similitud Estructural (Structural Similarity Index Measure, SSIM) evalúa la calidad perceptual de una imagen comparando la luminancia, contraste y estructura entre dos imágenes. Para ventanas locales $x$ e $y$, el SSIM se calcula como:
 
-% \subsection{Fine-tuning con Supervisión Física}
-% \label{subsec:finetuning}
+\begin{equation}
+    \text{SSIM}(x,y) = [l(x,y)]^{\alpha} \cdot [c(x,y)]^{\beta} \cdot [s(x,y)]^{\gamma}
+\end{equation}
 
-% \begin{algorithm}
-% \caption{Fine-tuning con Supervisión Física}
-% \label{alg:finetuning}
-% \begin{algorithmic}[1]
-% \REQUIRE Red reconstructora preentrenada $R_\theta$
-% \REQUIRE Red supervisora preentrenada $F_\phi$ (con pesos congelados)
-% \REQUIRE Conjunto de datos de entrenamiento $D_{train} = \{(S_i, I_i)\}_{i=1}^N$
-% \REQUIRE Conjunto de datos de validación $D_{val} = \{(S_j, I_j)\}_{j=1}^M$
-% \REQUIRE Coeficientes de ponderación: $\lambda_{direct}$, $\lambda_{physical}$, $\lambda_{struct}$, $\lambda_{similarity}$
-% \REQUIRE Hiperparámetros: $learning\_rate$, $batch\_size$, $num\_epochs$
-% \ENSURE Red reconstructora refinada $R_{\theta^*}$
+donde las componentes de comparación se definen como:
+\begin{align}
+    l(x,y) &= \frac{2\mu_x\mu_y + c_1}{\mu_x^2 + \mu_y^2 + c_1} \quad \text{(luminancia)} \\
+    c(x,y) &= \frac{2\sigma_x\sigma_y + c_2}{\sigma_x^2 + \sigma_y^2 + c_2} \quad \text{(contraste)} \\
+    s(x,y) &= \frac{\sigma_{xy} + c_3}{\sigma_x\sigma_y + c_3} \quad \text{(estructura)}
+\end{align}
 
-% \STATE Inicializar $R_{\theta^*}$ con parámetros $\theta$ de $R_\theta$
-% \STATE Congelar parámetros $\phi$ de $F_\phi$
-% \FOR{$e = 1$ hasta $num\_epochs$}
-%     \FOR{cada mini-batch $(S_{batch}, I_{batch}) \in D_{train}$}
-%         \STATE Calcular predicciones $\hat{I}_{batch} = R_{\theta^*}(S_{batch})$
-%         \STATE Calcular señales acústicas predichas $\hat{S}_{batch} = F_\phi(\hat{I}_{batch})$
-%         \STATE Calcular pérdida directa $L_{direct} = MSE(\hat{I}_{batch}, I_{batch})$
-%         \STATE Calcular pérdida física $L_{physical} = MSE(\hat{S}_{batch}, S_{batch})$
-%         \STATE Calcular pérdida estructural $L_{struct} = 1 - SSIM(\hat{I}_{batch}, I_{batch})$
-%         \STATE Calcular penalización de similitud $P_{sim} = cos\_similarity(\hat{I}_{batch}, S_{batch})$
-%         \STATE Calcular pérdida total $L_{total} = \lambda_{direct} \cdot L_{direct} + \lambda_{physical} \cdot L_{physical} + \lambda_{struct} \cdot L_{struct} + \lambda_{similarity} \cdot P_{sim}$
-%         \STATE Actualizar parámetros $\theta^*$ mediante descenso de gradiente en $L_{total}$
-%     \ENDFOR
-%     \STATE Evaluar $R_{\theta^*}$ en $D_{val}$ y calcular $val\_loss$
-%     \IF{$criterio\_early\_stopping$ cumplido}
-%         \STATE Parar entrenamiento
-%     \ENDIF
-%     \IF{$val\_loss$ no ha mejorado por $patience$ épocas}
-%         \STATE Reducir $learning\_rate$ según scheduler
-%     \ENDIF
-% \ENDFOR
-% \RETURN $R_{\theta^*}$
-% \end{algorithmic}
-% \end{algorithm}
+Los parámetros tienen valores estándar: $\alpha = \beta = \gamma = 1$, $c_1 = (0.01L)^2$, $c_2 = (0.03L)^2$, $c_3 = c_2/2$, donde $L$ es el rango dinámico de la imagen. Las medias ($\mu_x$, $\mu_y$), desviaciones estándar ($\sigma_x$, $\sigma_y$) y covarianza ($\sigma_{xy}$) se calculan sobre ventanas locales de $11 \times 11$ píxeles.
 
-% \section{Detalles de Implementación Adicionales}
-% \label{sec:detalles_implementacion}
+El SSIM toma valores en el rango $[-1, 1]$, donde 1 indica similitud perfecta. En este trabajo, se utiliza la pérdida estructural como:
+\begin{equation}
+    \mathcal{L}_{struct} = 1 - \text{SSIM}(\hat{I}, I)
+\end{equation}
 
-% Esta sección proporciona información detallada sobre la implementación del sistema propuesto, incluyendo configuraciones específicas, hiperparámetros explorados y detalles sobre la infraestructura computacional utilizada.
+\subsubsection{Similitud Coseno}
+\label{subsubsec:cosine_similarity}
 
-% \subsection{Infraestructura Computacional}
-% \label{subsec:infraestructura}
+La similitud coseno mide el coseno del ángulo entre dos vectores en un espacio multidimensional. Para dos vectores $\mathbf{a}$ y $\mathbf{b}$, se define como:
 
-% El entrenamiento y evaluación de los modelos se realizó utilizando la siguiente infraestructura:
+\begin{equation}
+    \text{cos\_similarity}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{a}||\mathbf{b}|} = \frac{\sum_{i=1}^n a_i b_i}{\sqrt{\sum_{i=1}^n a_i^2}\sqrt{\sum_{i=1}^n b_i^2}}
+\end{equation}
 
-% \begin{table}[h]
-% \centering
-% \caption{Infraestructura computacional utilizada}
-% \label{tab:infraestructura}
-% \begin{tabular}{ll}
-% \hline
-% \textbf{Componente} & \textbf{Especificación} \\
-% \hline
-% CPU & Intel Xeon E5-2680 v4 @ 2.40GHz (14 cores) \\
-% GPU & NVIDIA Tesla V100 (16GB VRAM) \\
-% RAM & 128GB DDR4 \\
-% Sistema Operativo & Ubuntu 20.04 LTS \\
-% Framework & PyTorch 1.7.1 \\
-% CUDA & 11.0 \\
-% Python & 3.8.5 \\
-% \hline
-% \end{tabular}
-% \end{table}
+En el contexto de imágenes y señales, los tensores se aplanan primero en vectores unidimensionales. La similitud coseno toma valores en el rango $[-1, 1]$:
+\begin{itemize}
+    \item $1$: vectores idénticos en dirección
+    \item $0$: vectores ortogonales
+    \item $-1$: vectores opuestos en dirección
+\end{itemize}
 
-% \subsection{Hiperparámetros Explorados}
-% \label{subsec:hiperparametros}
+En este trabajo, se utiliza como término de penalización para evitar que la imagen reconstruida sea similar a la señal de entrada:
+\begin{equation}
+    \mathcal{P}_{similarity} = \text{cos\_similarity}(\text{flatten}(\hat{I}), \text{flatten}(S))
+\end{equation}
 
-% Durante la fase de optimización, se exploraron diversos hiperparámetros mediante búsqueda en cuadrícula (grid search) y validación cruzada para identificar la configuración óptima. La Tabla \ref{tab:hiperparametros} resume los rangos considerados y los valores finalmente seleccionados:
+\subsection{Términos y Conceptos Técnicos}
+\label{subsec:terminos_tecnicos}
 
-% \begin{table}[h]
-% \centering
-% \caption{Hiperparámetros explorados y seleccionados}
-% \label{tab:hiperparametros}
-% \begin{tabular}{lll}
-% \hline
-% \textbf{Hiperparámetro} & \textbf{Rango Explorado} & \textbf{Valor Seleccionado} \\
-% \hline
-% Learning rate inicial & [1e-2, 1e-3, 1e-4, 1e-5] & 1e-3 \\
-% Batch size & [8, 16, 32, 64] & 32 \\
-% Scheduler factor & [0.1, 0.2, 0.5, 0.7] & 0.5 \\
-% Scheduler patience & [3, 5, 7, 10] & 5 \\
-% $\lambda_{direct}$ & [0.5, 1.0, 2.0] & 1.0 \\
-% $\lambda_{physical}$ & [0.01, 0.05, 0.1, 0.5] & 0.1 \\
-% $\lambda_{struct}$ & [0.5, 1.0, 2.0, 3.0] & 2.0 \\
-% $\lambda_{similarity}$ & [0.1, 0.3, 0.5] & 0.3 \\
-% Regularización L2 & [0, 1e-5, 1e-4, 1e-3] & 1e-5 \\
-% Dropout rate & [0, 0.1, 0.2, 0.3] & 0.2 \\
-% \hline
-% \end{tabular}
-% \end{table}
+\subsubsection{Arquitectura U-Net}
+\label{subsubsec:unet}
 
-% \subsection{Arquitectura Detallada de las Redes}
-% \label{subsec:arquitectura_detallada}
+U-Net es una arquitectura de red neuronal convolucional diseñada originalmente para segmentación de imágenes biomédicas \cite{ronneberger2015unet}. Su estructura característica incluye:
 
-% Ampliando la información proporcionada en la Tabla 4.1 de la tesis, la Tabla \ref{tab:arquitectura_detallada} especifica los detalles completos de la arquitectura implementada, incluyendo número de parámetros y tamaño de salida en cada capa:
+\begin{itemize}
+    \item \textbf{Codificador (Encoder)}: Secuencia de bloques convolucionales seguidos de operaciones de pooling que reducen progresivamente la resolución espacial mientras aumentan la profundidad de canales
+    \item \textbf{Cuello de botella (Bottleneck)}: Capa intermedia que procesa las características más abstractas en la menor resolución espacial
+    \item \textbf{Decodificador (Decoder)}: Secuencia de bloques de upsampling y convolución que restauran gradualmente la resolución espacial
+    \item \textbf{Conexiones de salto (Skip connections)}: Conexiones directas entre capas simétricas del encoder y decoder que preservan información de alta resolución
+\end{itemize}
 
-% \begin{table}[htbp]
-% \centering
-% \caption{Arquitectura detallada de las redes neuronales utilizadas}
-% \label{tab:arquitectura_detallada}
-% \resizebox{\textwidth}{!}{%
-% \begin{tabular}{llllll}
-% \hline
-% \textbf{Sección} & \textbf{Capa} & \textbf{Operación} & \textbf{Canales (in/out)} & \textbf{Tamaño de Salida} & \textbf{Parámetros} \\
-% \hline
-% \multirow{8}{*}{Encoder} 
-%  & enc1 & Double Conv + ReLU & 1 $\rightarrow$ 64 & 128$\times$128$\times$64 & 38,720 \\
-%  & pool1 & MaxPool (2$\times$2) & 64 $\rightarrow$ 64 & 64$\times$64$\times$64 & 0 \\
-%  & enc2 & Double Conv + ReLU & 64 $\rightarrow$ 128 & 64$\times$64$\times$128 & 221,440 \\
-%  & pool2 & MaxPool (2$\times$2) & 128 $\rightarrow$ 128 & 32$\times$32$\times$128 & 0 \\
-%  & enc3 & Double Conv + ReLU & 128 $\rightarrow$ 256 & 32$\times$32$\times$256 & 885,248 \\
-%  & pool3 & MaxPool (2$\times$2) & 256 $\rightarrow$ 256 & 16$\times$16$\times$256 & 0 \\
-%  & enc4 & Double Conv + ReLU & 256 $\rightarrow$ 512 & 16$\times$16$\times$512 & 3,539,456 \\
-%  & pool4 & MaxPool (2$\times$2) & 512 $\rightarrow$ 512 & 8$\times$8$\times$512 & 0 \\
-% \hline
-% Bottleneck & bottleneck & Double Conv + ReLU & 512 $\rightarrow$ 1024 & 8$\times$8$\times$1024 & 14,155,776 \\
-% \hline
-% \multirow{8}{*}{Decoder} 
-%  & up4 & ConvTranspose (2$\times$2) & 1024 $\rightarrow$ 512 & 16$\times$16$\times$512 & 2,097,664 \\
-%  & dec4 & Concat + Double Conv & (512+512) $\rightarrow$ 512 & 16$\times$16$\times$512 & 7,078,400 \\
-%  & up3 & ConvTranspose (2$\times$2) & 512 $\rightarrow$ 256 & 32$\times$32$\times$256 & 524,544 \\
-%  & dec3 & Concat + Double Conv & (256+256) $\rightarrow$ 256 & 32$\times$32$\times$256 & 1,769,728 \\
-%  & up2 & ConvTranspose (2$\times$2) & 256 $\rightarrow$ 128 & 64$\times$64$\times$128 & 131,200 \\
-%  & dec2 & Concat + Double Conv & (128+128) $\rightarrow$ 128 & 64$\times$64$\times$128 & 442,624 \\
-%  & up1 & ConvTranspose (2$\times$2) & 128 $\rightarrow$ 64 & 128$\times$128$\times$64 & 32,832 \\
-%  & dec1 & Concat + Double Conv & (64+64) $\rightarrow$ 64 & 128$\times$128$\times$64 & 110,656 \\
-% \hline
-% Salida & final & Conv 1$\times$1 & 64 $\rightarrow$ 1 & 128$\times$128$\times$1 & 65 \\
-% \hline
-%  & & & & Total & 31,028,353 \\
-% \hline
-% \end{tabular}%
-% }
-% \end{table}
+\subsubsection{Delay and Sum (DAS)}
+\label{subsubsec:das}
 
-% \subsection{Consideraciones sobre la Inicialización de Pesos}
-% \label{subsec:inicializacion}
+DAS es un algoritmo de beamforming utilizado en reconstrucción fotoacústica que suma señales de múltiples sensores después de aplicar retardos temporales apropiados para enfocar en puntos específicos del espacio. Matemáticamente:
 
-% La inicialización de los pesos en ambas redes siguió la inicialización de Kaiming \cite{he2015delving}, diseñada específicamente para activaciones ReLU. El Código \ref{code:inicializacion} muestra la implementación utilizada:
+\begin{equation}
+    I(x, y) = \sum_{i=1}^{N_{sensores}} s_i\left(t + \frac{d_i(x,y)}{c}\right)
+\end{equation}
 
-% \begin{listing}[h]
-% \begin{listing}[h]
-% \caption{Función de inicialización de pesos utilizada}
-% \label{code:inicializacion}
-% \begin{minted}[frame=lines,linenos,fontsize=\footnotesize]{python}
-% def weights_init(m):
-%     if isinstance(m, nn.Conv2d) or isinstance(m, nn.ConvTranspose2d):
-%         nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')
-%         if m.bias is not None:
-%             nn.init.constant_(m.bias, 0)
-%     elif isinstance(m, nn.BatchNorm2d):
-%         nn.init.constant_(m.weight, 1)
-%         nn.init.constant_(m.bias, 0)
-% \end{minted}
-% \end{listing}
-% \end{listing}
+donde $s_i(t)$ es la señal del sensor $i$, $d_i(x,y)$ es la distancia del punto $(x,y)$ al sensor $i$, y $c$ es la velocidad del sonido.
 
-% Esta inicialización mostró mejoras significativas en la estabilidad y velocidad de convergencia durante el entrenamiento en comparación con la inicialización por defecto de PyTorch.
+\subsubsection{Time Reversal y Back Projection}
+\label{subsubsec:time_reversal_bp}
 
-% \section{Análisis de Complejidad Computacional}
-% \label{sec:complejidad_computacional}
+\textbf{Time Reversal}: Método que simula la reversión temporal de las ondas acústicas para reconstruir la distribución inicial de presión. Se basa en la propiedad de reversibilidad temporal de la ecuación de onda acústica.
 
-% Esta sección presenta un análisis detallado de la complejidad computacional del enfoque propuesto, comparándolo con métodos alternativos para la reconstrucción de imágenes fotoacústicas.
+\textbf{Back Projection}: Técnica que proyecta las mediciones de los sensores hacia atrás en el espacio para reconstruir la imagen. Es el equivalente fotoacústico de la retroproyección utilizada en tomografía computarizada.
 
-% \subsection{Complejidad Temporal}
-% \label{subsec:complejidad_temporal}
+\subsubsection{Physics-Informed Neural Networks (PINNs)}
+\label{subsubsec:pinns}
 
-% La Tabla \ref{tab:complejidad_temporal} proporciona una comparación de la complejidad temporal para diferentes métodos de reconstrucción fotoacústica, considerando tanto la fase de entrenamiento como la de inferencia:
+Las PINNs son redes neuronales que incorporan conocimiento físico mediante la inclusión de ecuaciones diferenciales parciales como términos de regularización en la función de pérdida. Para una PDE de la forma $\mathcal{F}[u] = 0$, la pérdida incluye:
 
-% \begin{table}[h]
-% \centering
-% \caption{Comparación de complejidad temporal entre diferentes métodos}
-% \label{tab:complejidad_temporal}
-% \resizebox{\textwidth}{!}{%
-% \begin{tabular}{lllll}
-% \hline
-% \textbf{Método} & \textbf{Complejidad Entrenamiento} & \textbf{Complejidad Inferencia} & \textbf{Tiempo Entrenamiento (horas)} & \textbf{Tiempo Inferencia (ms/imagen)} \\
-% \hline
-% Retroproyección Filtrada (FBP) & N/A & $O(N \log N)$ & N/A & 45.3 \\
-% Modelo Iterativo LSQR & N/A & $O(k \times N^2)$ & N/A & 780.6 \\
-% U-Net estándar & $O(E \times B \times P)$ & $O(P)$ & 12.5 & 8.7 \\
-% PINN tradicional & $O(E \times B \times P \times D)$ & $O(P)$ & 85.3 & 9.2 \\
-% Nuestro enfoque (preentrenamiento) & $O(E \times B \times P)$ & N/A & 18.3 & N/A \\
-% Nuestro enfoque (fine-tuning) & $O(E \times B \times P \times 2)$ & N/A & 8.9 & N/A \\
-% Nuestro enfoque (completo) & $O(E \times B \times P \times 2)$ & $O(P)$ & 27.2 & 9.1 \\
-% \hline
-% \end{tabular}%
-% }
-% \end{table}
+\begin{equation}
+    \mathcal{L}_{total} = \mathcal{L}_{data} + \lambda_{PDE}\mathcal{L}_{PDE}
+\end{equation}
 
-% Donde:
-% \begin{itemize}
-%     \item $N$: Dimensión de la imagen ($N \times N$)
-%     \item $E$: Número de épocas
-%     \item $B$: Número de batches por época
-%     \item $P$: Número de parámetros del modelo
-%     \item $D$: Complejidad adicional por cálculo de derivadas (en PINN)
-%     \item $k$: Número de iteraciones (en métodos iterativos)
-% \end{itemize}
+donde $\mathcal{L}_{PDE} = \frac{1}{N}\sum_{i=1}^N |\mathcal{F}[u_{\theta}](\mathbf{x}_i, t_i)|^2$ penaliza las violaciones de la ecuación física.
 
-% \subsection{Complejidad Espacial}
-% \label{subsec:complejidad_espacial}
+\subsubsection{Parámetro de Grüneisen}
+\label{subsubsec:gruneisen}
 
-% La Tabla \ref{tab:complejidad_espacial} compara los requisitos de memoria para diferentes métodos:
+El parámetro de Grüneisen ($\Gamma$) describe la eficiencia del proceso de conversión de calor absorbido a presión acústica en el efecto fotoacústico:
 
-% \begin{table}[h]
-% \centering
-% \caption{Comparación de complejidad espacial entre diferentes métodos}
-% \label{tab:complejidad_espacial}
-% \begin{tabular}{llll}
-% \hline
-% \textbf{Método} & \textbf{\begin{tabular}[c]{@{}l@{}}Memoria en \\ Entrenamiento (GB)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}l@{}}Memoria en \\ Inferencia (GB)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}l@{}}Tamaño del \\ Modelo (MB)\end{tabular}} \\
-% \hline
-% Retroproyección Filtrada (FBP) & N/A & 0.15 & N/A \\
-% Modelo Iterativo LSQR & N/A & 2.35 & N/A \\
-% U-Net estándar & 5.8 & 0.67 & 118.4 \\
-% PINN tradicional & 15.3 & 0.71 & 124.7 \\
-% Nuestro enfoque (completo) & 8.9 & 0.69 & 236.8 \\
-% \hline
-% \end{tabular}
-% \end{table}
+\begin{equation}
+    \Gamma = \frac{\beta v_s^2}{C_p}
+\end{equation}
 
-% \subsection{Escalabilidad con Dimensionalidad}
-% \label{subsec:escalabilidad}
+donde $\beta$ es el coeficiente de expansión térmica, $v_s$ es la velocidad del sonido, y $C_p$ es el calor específico a presión constante. Relaciona la absorción óptica con la presión inicial generada: $p_0 = \Gamma \mu_a \Phi$, donde $\mu_a$ es el coeficiente de absorción óptica y $\Phi$ es la fluencia óptica.
 
-% La Tabla \ref{tab:escalabilidad} muestra cómo escala el rendimiento computacional con el aumento de la dimensionalidad de las imágenes:
+\subsubsection{Señales Chirp}
+\label{subsubsec:chirp}
 
-% \begin{table}[h]
-% \centering
-% \caption{Escalabilidad del tiempo de inferencia (ms) con la dimensionalidad de la imagen}
-% \label{tab:escalabilidad}
-% \begin{tabular}{llllll}
-% \hline
-% \textbf{Dimensión de Imagen} & \textbf{FBP} & \textbf{LSQR} & \textbf{U-Net} & \textbf{PINN} & \textbf{Nuestro método} \\
-% \hline
-% 64$\times$64 & 11.5 & 195.2 & 2.8 & 3.0 & 3.1 \\
-% 128$\times$128 & 45.3 & 780.6 & 8.7 & 9.2 & 9.1 \\
-% 256$\times$256 & 183.7 & 3125.4 & 32.1 & 34.5 & 33.8 \\
-% 512$\times$512 & 738.2 & 12482.1 & 125.3 & 136.7 & 130.9 \\
-% \hline
-% \end{tabular}
-% \end{table}
+Una señal chirp es una señal cuya frecuencia varía con el tiempo. En el contexto fotoacústico, se utiliza como excitación láser para mejorar la relación señal-ruido. Matemáticamente:
 
-% \subsection{Eficiencia Computacional en Restricciones Físicas}
-% \label{subsec:eficiencia_fisica}
+\begin{equation}
+    s(t) = A\sin\left(\phi_0 + 2\pi\int_0^t f(\tau)d\tau\right)
+\end{equation}
 
-% Una ventaja clave de nuestro enfoque es la forma eficiente de incorporar restricciones físicas. La Tabla \ref{tab:eficiencia_fisica} compara la complejidad computacional de diferentes métodos para incorporar conocimiento físico:
-
-% \begin{table}[h]
-% \centering
-% \caption{Comparación de eficiencia en la incorporación de restricciones físicas}
-% \label{tab:eficiencia_fisica}
-% \begin{tabular}{llll}
-% \hline
-% \textbf{Método} & \textbf{Operaciones Adicionales} & \textbf{\begin{tabular}[c]{@{}l@{}}Tiempo por \\ Iteración (ms)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}l@{}}Memoria \\ Adicional (MB)\end{tabular}} \\
-% \hline
-% PINN tradicional & Cálculo de derivadas parciales & 142.8 & 840.3 \\
-% Modelo híbrido & Evaluación de modelo analítico & 67.5 & 124.8 \\
-% Nuestro enfoque & Paso forward en red supervisora & 4.2 & 118.4 \\
-% \hline
-% \end{tabular}
-% \end{table}
-
-% Nuestro método evita el costoso cálculo de derivadas parciales requerido por PINN tradicionales, reemplazándolo por un simple paso forward a través de la red supervisora preentrenada, lo que resulta en una reducción significativa tanto en tiempo de computación como en requisitos de memoria.
-
-% \subsection{Consideraciones para Implementación en Hardware Específico}
-% \label{subsec:hardware}
-
-% La Tabla \ref{tab:hardware} resume el rendimiento relativo en diferentes plataformas de hardware:
-
-% \begin{table}[h]
-% \centering
-% \caption{Rendimiento relativo en diferentes plataformas de hardware}
-% \label{tab:hardware}
-% \begin{tabular}{llll}
-% \hline
-% \textbf{Plataforma} & \textbf{\begin{tabular}[c]{@{}l@{}}Entrenamiento \\ (speedup)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}l@{}}Inferencia \\ (speedup)\end{tabular}} & \textbf{Consideraciones} \\
-% \hline
-% CPU multi-núcleo & 1.0$\times$ & 1.0$\times$ & Referencia base \\
-% GPU NVIDIA V100 & 23.7$\times$ & 18.5$\times$ & Configuración utilizada \\
-% GPU NVIDIA RTX 3080 & 19.2$\times$ & 17.1$\times$ & Alternativa accesible \\
-% CPU + FPGA aceleración & N/A & 5.3$\times$ & Optimizada para despliegue \\
-% Dispositivo móvil & N/A & 0.08$\times$ & Requiere optimización adicional \\
-% \hline
-% \end{tabular}
-% \end{table}
-
-% Esta información demuestra que nuestro enfoque mantiene un equilibrio favorable entre capacidad de modelización física y eficiencia computacional, permitiendo su implementación en diversas plataformas con recursos computacionales variables.
+donde $f(t)$ es la frecuencia instantánea. Para un chirp lineal: $f(t) = f_0 + kt$, donde $k$ es la tasa de cambio de frecuencia.

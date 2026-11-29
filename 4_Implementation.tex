@@ -16,7 +16,7 @@ Para ambas redes neuronales ---reconstructora y supervisora--- se implementó un
 \end{figure}
 
 
-La arquitectura específica implementada se detalla en la Tabla~\ref{tab:unet_architecture}, donde cada ``Double Conv'' consiste en dos capas convolucionales consecutivas con kernels 3×3, seguidas de normalización por lotes (BatchNorm) y activación ReLU. Esta configuración permite la extracción progresiva de características a múltiples escalas mientras mantiene un campo receptivo creciente.
+La arquitectura específica implementada se detalla en la Cuadro~\ref{tab:unet_architecture}, donde cada ``Double Conv'' consiste en dos capas convolucionales consecutivas con kernels 3×3, seguidas de normalización por lotes (BatchNorm) y activación ReLU. Esta configuración permite la extracción progresiva de características a múltiples escalas mientras mantiene un campo receptivo creciente.
 
 \begin{table}[htbp]
     \centering
@@ -55,7 +55,7 @@ Dada la naturaleza dual del proceso de entrenamiento propuesto, los hiperparáme
 
 \paragraph{Preentrenamiento}
 
-Durante la fase de preentrenamiento, tanto la red reconstructora como la supervisora se entrenaron de manera independiente utilizando los hiperparámetros detallados en la Tabla~\ref{tab:hyperparameters}. El optimizador Adam fue seleccionado por su capacidad para adaptar dinámicamente las tasas de aprendizaje a las características específicas del gradiente, facilitando una convergencia más rápida y estable.
+Durante la fase de preentrenamiento, tanto la red reconstructora como la supervisora se entrenaron de manera independiente utilizando los hiperparámetros detallados en la Cuadro~\ref{tab:hyperparameters}. El optimizador Adam fue seleccionado por su capacidad para adaptar dinámicamente las tasas de aprendizaje a las características específicas del gradiente, facilitando una convergencia más rápida y estable.
 
 \begin{table}[htbp]
     \centering
@@ -83,7 +83,7 @@ Como se observa en los perfiles de entrenamiento (Figura~\ref{fig:pretraining_dy
 
 \paragraph{Fine-tuning}
 
-La fase crítica de fine-tuning, donde se incorpora la supervisión física, utilizó una configuración más elaborada (Tabla~\ref{tab:hyperparameters_supervised}) que incluye múltiples componentes en la función de pérdida para guiar el proceso de optimización hacia soluciones físicamente consistentes.
+La fase crítica de fine-tuning, donde se incorpora la supervisión física, utilizó una configuración más elaborada (Cuadro~\ref{tab:hyperparameters_supervised}) que incluye múltiples componentes en la función de pérdida para guiar el proceso de optimización hacia soluciones físicamente consistentes.
 
 \begin{table}[htbp]
     \centering
@@ -117,15 +117,15 @@ La fase crítica de fine-tuning, donde se incorpora la supervisión física, uti
 La función de pérdida compuesta incorpora cuatro componentes con pesos específicos:
 
 \begin{enumerate}
-    \item Pérdida directa (MSE entre la imagen reconstruida y el objetivo): $L_{recon} = MSE(\hat{I}, I)$
-    \item Pérdida física (consistencia con el modelo fotoacústico): $L_{physics} = MSE(\hat{S}, S)$
-    \item Pérdida estructural (basada en SSIM): $L_{struct} = 1 - SSIM(\hat{I}, I)$
-    \item Penalización de similitud (previene atajos durante el aprendizaje): $P_{sim} = cos\_similarity(\hat{I}, S)$
+    \item Pérdida directa (MSE entre la imagen reconstruida y el objetivo): $\mathcal{L}_{recon} = MSE(\hat{I}, I)$
+    \item Pérdida física (consistencia con el modelo fotoacústico): $\mathcal{L}_{physics} = MSE(\hat{S}, S)$
+    \item Pérdida estructural (basada en SSIM): $\mathcal{L}_{struct} = 1 - SSIM(\hat{I}, I)$
+    \item Penalización de similitud (previene atajos durante el aprendizaje): $\mathcal{P}_{sim} = cos\_similarity(\hat{I}, S)$
 \end{enumerate}
 
-Los pesos fueron determinados mediante experimentación exhaustiva, priorizando la pérdida estructural ($\lambda_{struct}=2.0$) para preservar detalles finos mientras se mantiene un balance con las restricciones físicas ($\lambda_{physical}=0.1$).
+Los pesos fueron determinados mediante experimentación exhaustiva, priorizando la pérdida estructural ($\lambda_{struct}=$2.0) para preservar detalles finos mientras se mantiene un balance con las restricciones físicas ($\lambda_{physical}=$0.1).
 
-Esta configuración permite observar patrones de transferencia de conocimiento secuencial durante el fine-tuning (Figura~\ref{fig:finetuning_dynamics}): una fase inicial (épocas 1-20) con alta volatilidad en la pérdida física, una fase de estabilización (épocas 20-60) con reducción gradual de la pérdida física, y una fase de convergencia (épocas 60-100) donde todas las componentes se estabilizan, demostrando un equilibrio efectivo entre reconstrucción visual y consistencia física.
+Como se mostrará en el capítulo 5, esta configuración permite observar patrones de transferencia de conocimiento secuencial durante el fine-tuning: una fase inicial (épocas 1-20) con alta volatilidad en la pérdida física, una fase de estabilización (épocas 20-60) con reducción gradual de la pérdida física, y una fase de convergencia (épocas 60-100) donde todas las componentes se estabilizan, demostrando un equilibrio efectivo entre reconstrucción visual y consistencia física.
 
 \section{Pipeline de Entrenamiento}
 
@@ -156,18 +156,59 @@ El preentrenamiento de ambas redes se realizó de manera independiente utilizand
 
 En ambos casos, se implementó una división del dataset en proporción 80\%-20\% para entrenamiento y validación, respectivamente. El proceso de entrenamiento se monitorizó mediante múltiples métricas para evaluar el progreso cualitativo y cuantitativo.
 
-\subsection{Fine-tuning}
+\subsection{Fine-tuning} \label{sec:finetuning}
 
 La fase crítica de fine-tuning constituye la contribución metodológica central de este trabajo. Durante esta fase, la red reconstructora previamente entrenada se refina mediante un proceso que incorpora la supervisión física proporcionada por la red supervisora, cuyas ponderaciones se mantienen fijas.
 
-Como se evidencia en los experimentos de ablación (Figuras~\ref{fig:ablation_no_phys} y \ref{fig:ablation_no_struct}), la eliminación de cualquiera de los componentes principales (físico o estructural) resulta en un deterioro sustancial del rendimiento:
+\subsubsection{Mecánica del Proceso de Fine-tuning}
+
+El fine-tuning opera mediante un flujo de datos dual que distingue entre supervisión directa y supervisión física:
+
+\begin{enumerate}
+    \item \textbf{Inicialización}: La red reconstructora se inicializa con los pesos preentrenados ($\theta_{pretrained}$), mientras que la red supervisora mantiene sus pesos congelados ($\phi_{frozen}$).
+
+    \item \textbf{Forward Pass Dual}: Para cada batch de entrenamiento $(S_{batch}, I_{batch})$:
+    \begin{itemize}
+        \item La red reconstructora genera: $\hat{I}_{batch} = R_{\theta}(S_{batch})$
+        \item La red supervisora evalúa: $\hat{S}_{batch} = F_{\phi_{frozen}}(\hat{I}_{batch})$
+    \end{itemize}
+
+    \item \textbf{Cálculo de Pérdidas Múltiples}:
+    \begin{align}
+        \mathcal{L}_{direct} &= \text{MSE}(\hat{I}_{batch}, I_{batch}) \quad \text{(supervisión directa)} \\
+        \mathcal{L}_{physical} &= \text{MSE}(\hat{S}_{batch}, S_{batch}) \quad \text{(supervisión física)} \\
+        \mathcal{L}_{struct} &= 1 - \text{SSIM}(\hat{I}_{batch}, I_{batch}) \quad \text{(preservación estructural)} \\
+        \mathcal{P}_{sim} &= \text{cos\_similarity}(\hat{I}_{batch}, S_{batch}) \quad \text{(penalización)}
+    \end{align}
+
+    \item \textbf{Backpropagation Selectiva}: Los gradientes se propagan únicamente a través de la red reconstructora, manteniendo la red supervisora como un evaluador físico fijo.
+
+    \item \textbf{Optimización Ponderada}: La actualización de parámetros utiliza la pérdida total:
+    \begin{equation}
+        \mathcal{L}_{total} = \lambda_{direct}\mathcal{L}_{direct} + \lambda_{physical}\mathcal{L}_{physical} + \lambda_{struct}\mathcal{L}_{struct} + \lambda_{similarity}\mathcal{P}_{sim}
+    \end{equation}
+\end{enumerate}
+
+\subsubsection{Dinámicas de Convergencia y Transferencia de Conocimiento}
+
+El proceso exhibe tres fases distintivas de aprendizaje:
 
 \begin{itemize}
-    \item \textbf{Sin componente físico}: La reconstrucción muestra una convergencia extremadamente rápida pero artificial, con una brecha sustancial entre entrenamiento y validación que sugiere optimización para características superficiales.
-    \item \textbf{Sin componente estructural}: Se observa la dinámica más inestable de todos los experimentos, con fluctuaciones pronunciadas durante las primeras 20 épocas y una pérdida física que inicia en valores extremadamente altos (cercanos a 2.0).
+    \item \textbf{Fase de Exploración (épocas 1-20)}: Alta volatilidad en $\mathcal{L}_{physical}$ mientras la red explora el espacio de soluciones físicamente consistentes
+    \item \textbf{Fase de Estabilización (épocas 20-60)}: Reducción gradual de todas las componentes de pérdida con establecimiento de patrones de transferencia
+    \item \textbf{Fase de Convergencia (épocas 60-100)}: Estabilización del equilibrio entre reconstrucción visual y consistencia física
 \end{itemize}
 
-Estos resultados confirman la importancia crítica de ambos componentes en el proceso de fine-tuning, demostrando su naturaleza complementaria y sinérgica.
+\subsubsection{Validación mediante Estudios de Ablación}
+
+Como se evidencia en los experimentos de ablación del capítulo 5, la eliminación de cualquiera de los componentes principales resulta en deterioro sustancial:
+
+\begin{itemize}
+    \item \textbf{Sin componente físico}: Convergencia rápida pero artificial, con brecha sustancial entre entrenamiento y validación que sugiere sobreajuste a características superficiales.
+    \item \textbf{Sin componente estructural}: Dinámica más inestable, con fluctuaciones pronunciadas durante las primeras 20 épocas y pérdida física inicial extremadamente alta ($\approx$2.0).
+\end{itemize}
+
+Estos resultados confirman la naturaleza sinérgica y complementaria de ambos componentes en el proceso de fine-tuning.
 
 \section{Métricas de Evaluación}
 
@@ -183,13 +224,15 @@ La evaluación primaria de la calidad de las imágenes reconstruidas se realizó
 \text{PSNR} = 10 \cdot \log_{10}\left(\frac{\text{MAX}^2}{\text{MSE}}\right)
 \end{equation}
 
-donde MAX representa el valor máximo posible del píxel (1.0 en imágenes normalizadas).
+donde MAX representa el valor máximo posible del píxel (1.0 en imágenes normalizadas). El PSNR se calcula sobre toda la imagen completa.
 
-\textbf{Mean Square Error (MSE)} cuantifica la diferencia cuadrática promedio entre las imágenes reconstruidas y las originales:
+\textbf{Mean Square Error (MSE)} cuantifica la diferencia cuadrática promedio entre las imágenes reconstruidas y las originales, calculada sobre todos los píxeles de la imagen:
 
 \begin{equation}
-\text{MSE} = \frac{1}{n} \sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+\text{MSE} = \frac{1}{H \times W} \sum_{i=1}^{H} \sum_{j=1}^{W}(I_{i,j} - \hat{I}_{i,j})^2
 \end{equation}
+
+donde $H$ y $W$ son las dimensiones de altura y anchura de la imagen, $I_{i,j}$ es el valor del píxel en la posición $(i,j)$ de la imagen objetivo, y $\hat{I}_{i,j}$ es el valor correspondiente en la imagen reconstruida.
 
 \textbf{Normalized Root Mean Square Error (NRMSE)} proporciona una versión normalizada del RMSE para facilitar comparaciones entre diferentes escalas:
 
@@ -197,13 +240,20 @@ donde MAX representa el valor máximo posible del píxel (1.0 en imágenes norma
 \text{NRMSE} = \frac{\sqrt{\text{MSE}}}{y_{\max} - y_{\min}}
 \end{equation}
 
-\textbf{Structural Similarity Index (SSIM)} evalúa la similitud estructural entre las imágenes reconstruidas y las originales, considerando luminancia, contraste y estructura:
+\textbf{Structural Similarity Index (SSIM)} evalúa la similitud estructural entre las imágenes reconstruidas y las originales, considerando tres componentes independientes. Para ventanas locales $x$ e $y$, el SSIM se calcula como:
 
 \begin{equation}
 \text{SSIM}(x,y) = [l(x,y)]^{\alpha} \cdot [c(x,y)]^{\beta} \cdot [s(x,y)]^{\gamma}
 \end{equation}
 
-donde $l$, $c$ y $s$ representan comparaciones de luminancia, contraste y estructura respectivamente.
+donde las componentes de comparación se definen como:
+\begin{align}
+l(x,y) &= \frac{2\mu_x\mu_y + c_1}{\mu_x^2 + \mu_y^2 + c_1} \quad \text{(luminancia)} \\
+c(x,y) &= \frac{2\sigma_x\sigma_y + c_2}{\sigma_x^2 + \sigma_y^2 + c_2} \quad \text{(contraste)} \\
+s(x,y) &= \frac{\sigma_{xy} + c_3}{\sigma_x\sigma_y + c_3} \quad \text{(estructura)}
+\end{align}
+
+Los parámetros tienen valores estándar: $\alpha = \beta = \gamma = 1$, $c_1 = (0.01L)^2$, $c_2 = (0.03L)^2$, $c_3 = c_2/2$, donde $L$ es el rango dinámico de la imagen. Las medias ($\mu_x$, $\mu_y$), desviaciones estándar ($\sigma_x$, $\sigma_y$) y covarianza ($\sigma_{xy}$) se calculan sobre ventanas locales de $11 \times 11$ píxeles. El SSIM final se obtiene promediando sobre todas las ventanas de la imagen, resultando en valores en el rango $[-1, 1]$ donde 1 indica similitud perfecta.
 
 \textbf{Mean Absolute Error (MAE)} proporciona una medida directa de la diferencia absoluta entre los valores predichos y reales:
 
@@ -211,7 +261,7 @@ donde $l$, $c$ y $s$ representan comparaciones de luminancia, contraste y estruc
 \text{MAE} = \frac{1}{n} \cdot \sum_{i=1}^{n}|y_i - \hat{y}_i|
 \end{equation}
 
-Como se demuestra en los resultados experimentales (Figuras~\ref{fig:comparative_improvement} y \ref{fig:metrics_comparative}), estas métricas capturan diferentes aspectos de la calidad de reconstrucción, con mejoras sustanciales en el modelo de fine-tuning completo: reducción del 30.7\% en MSE, mejora del 18.9\% en MAE y aumento del 14.5\% en SSIM.
+Como se demuestra en los resultados experimentales, estas métricas capturan diferentes aspectos de la calidad de reconstrucción, con mejoras sustanciales en el modelo de fine-tuning completo: reducción del 30.7\% en MSE, mejora del 18.9\% en MAE y aumento del 14.5\% en SSIM.
 
 \subsection{Análisis Visuales Específicos}
 

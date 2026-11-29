@@ -1,4 +1,4 @@
-En este capitulo se presenta la metodología de este trabajo tanto teórica como experimental. Partiendo desde la matemática del problema hasta la arquitectura de las redes neuronales utilizadas. En esta sección se presenta la metodología de este trabajo tanto teórica como experimental. Partiendo desde la matemática del problema hasta la arquitectura de las redes neuronales utilizadas. Se describen las variables de estudio, las métricas de evaluación y el proceso de entrenamiento.
+En este capitulo se presenta la metodología de este trabajo tanto teórica como experimental. Partiendo desde la matemática del problema hasta la arquitectura de las redes neuronales utilizadas. Se describen las variables de estudio, las métricas de evaluación y el proceso de entrenamiento.
 
 \section{Fundamentos Teóricos} \label{sec:fundamentos}
 
@@ -22,7 +22,7 @@ La generación y propagación de la onda fotoacústica es modelada por la ecuaci
     \label{waveequation}
 \end{equation}
 
-donde, para la muestra, $\chi$ es la conductividad térmica, $\rho_{0}$ es la densidad, $C_{P}$ es el calor específico, $H(\mathbf{x}, t)$ es la densidad de energía electromagnética por unidad de tiempo absorbida por la muestra, $K_{T}$ es el coeficiente de compresibilidad térmica, y $\beta$ es el coeficiente de expansión térmica.
+\noindent donde, para la muestra, $\chi$ es la conductividad térmica, $\rho_{0}$ es la densidad, $C_{P}$ es el calor específico, $H(\mathbf{x}, t)$ es la densidad de energía electromagnética por unidad de tiempo absorbida por la muestra, $K_{T}$ es el coeficiente de compresibilidad térmica, y $\beta$ es el coeficiente de expansión térmica.
 
 La densidad de energía electromagnética $H(\mathbf{x}, t)$ es modelada como:
 
@@ -30,18 +30,28 @@ La densidad de energía electromagnética $H(\mathbf{x}, t)$ es modelada como:
     H({\mathbf{x}^{\prime}}, t) = \mu({\mathbf{x}^{\prime}}, t)\phi({\mathbf{x}^{\prime}}, t)
 \end{equation}
 
-donde $\mathbf{x}^{\prime}$ es la posición de la fuente de la onda, $\mu(\mathbf{x}^{\prime}, t)$ es el coeficiente de absorción óptico de la muestra y $\phi(\mathbf{x}^{\prime}, t)$ es la tasa de fluencia del pulso láser. La tasa de fluencia puede ser descrita como el producto de la intensidad $I(\mathbf{x}^{\prime})$ y el perfil temporal $\theta(t)$ del pulso láser $\phi(\mathbf{x}^{\prime}, t) = I(\mathbf{x}^{\prime})\theta(t)$.
+\noindent donde $\mathbf{x}^{\prime}$ es la posición de la fuente de la onda, $\mu(\mathbf{x}^{\prime}, t)$ es el coeficiente de absorción óptico de la muestra y $\phi(\mathbf{x}^{\prime}, t)$ es la tasa de fluencia del pulso láser. La tasa de fluencia puede ser descrita como el producto de la intensidad $I(\mathbf{x}^{\prime})$ y el perfil temporal $\theta(t)$ del pulso láser $\phi(\mathbf{x}^{\prime}, t) = I(\mathbf{x}^{\prime})\theta(t)$.
 
 \subsection{Ecuación de Onda Fotoacústica}\label{sec:waveequationPA}
 La ecuación de onda fotoacústica modela la propagación de la onda acústica generada $P(\mathbf{x}, t)$ producida por la expansión termoelástica de la muestra.
 
-Esta ecuación se obtiene desacoplando las ecuaciones \ref{diffusionequation} y \ref{waveequation}. Existen suposiciones físicas acerca del medio donde la onda se propaga, como la viscosidad, la absorción acústica es ignorada, la variación de la presión y densidad son pequeñas comparadas a los valores iniciales y la velocidad de las partículas es menor que la velocidad del sonido entre otras, que permiten simplificar la ecuación de onda acústica a:
+Esta ecuación se obtiene desacoplando las ecuaciones \ref{diffusionequation} y \ref{waveequation}. Para derivar la ecuación de onda fotoacústica, se realizan las siguientes suposiciones físicas acerca del medio donde la onda se propaga:
+
+\begin{itemize}
+    \item \textbf{Viscosidad constante}: Se asume que los efectos viscosos son despreciables o constantes, lo cual es válido para medios con baja viscosidad como tejidos biológicos.
+    \item \textbf{Absorción acústica ignorada}: Se desprecia la atenuación de la onda acústica durante su propagación, asumiendo que la distancia de propagación es menor que la longitud de atenuación característica.
+    \item \textbf{Pequeñas perturbaciones}: Las variaciones de presión y densidad son pequeñas comparadas a los valores de equilibrio ($\Delta p \ll p_0$, $\Delta \rho \ll \rho_0$), permitiendo la linealización de las ecuaciones.
+    \item \textbf{Velocidades subsónicas}: La velocidad de las partículas del medio es mucho menor que la velocidad del sonido, justificando el régimen acústico.
+    \item \textbf{Medio homogéneo}: Las propiedades acústicas del medio (velocidad del sonido, densidad) son constantes espacialmente en la región de interés.
+\end{itemize}
+
+\noindent Bajo estas consideraciones, la ecuación de onda acústica se simplifica a:
 
 \begin{equation}
     \left[\nabla^2 p - \frac{1}{c^2}\frac{\partial^2 }{\partial t^2}\right]P(\mathbf{x}, t) = -\frac{\beta}{C_p}\frac{\partial H}{\partial t}
 \end{equation}
 
-donde $c$ es la velocidad del sonido en el medio de propagación, y es definida como $c = \left(K_{T}\rho_{0}\frac{\beta^2 T_{0}}{C_{P}}\right)^{-1}$.
+\noindent donde $c$ es la velocidad del sonido en el medio de propagación, y es definida como $c = \left(K_{T}\rho_{0}\frac{\beta^2 T_{0}}{C_{P}}\right)^{-1}$.
 
 \subsection{Problema Inverso del Efecto Fotoacústico}\label{sec:problemaPA}
 El problema inverso fotoacústico (PA) implica resolver un problema de valor en la frontera para la ecuación de onda PA. La solución proporciona la distribución espacial de la absorción electromagnética durante el proceso de expansión termoelástica.
@@ -62,7 +72,7 @@ Cuando la muestra absorbe energía electromagnética, las variaciones de tempera
 \begin{equation}
     P|_{t=0} = \frac{\beta}{K_T} T|_{t=0} = \Gamma h_x,
 \end{equation}
-donde $\Gamma$ es el parámetro de Grüneisen, que describe la eficiencia del proceso de conversión de calor a presión.
+\noindent donde $\Gamma$ es el parámetro de Grüneisen, que describe la eficiencia del proceso de conversión de calor a presión.
 
 Para imponer el confinamiento de estrés y la distribución inicial de presión, se resuelve la ecuación de onda con un término fuente:
 \begin{equation}
@@ -126,7 +136,7 @@ La red reconstructora se entrena para aprender el mapeo directo de señales acú
     \mathcal{L}_A = \text{MSE}(\hat{I}, I)
 \end{equation}
 
-donde $\hat{I}$ es la imagen reconstruida y $I$ es la imagen objetivo. Esta pérdida asegura que la red aprenda a generar reconstrucciones visualmente precisas.
+\noindent donde $\hat{I}$ es la imagen reconstruida y $I$ es la imagen objetivo. Esta pérdida asegura que la red aprenda a generar reconstrucciones visualmente precisas.
 
 \subsubsection{Red Supervisora}
 La red supervisora se entrena para aproximar el proceso físico de generación de señales acústicas. Este proceso puede ser modelado como:
@@ -135,14 +145,14 @@ La red supervisora se entrena para aproximar el proceso físico de generación d
     S = \mathcal{F}(I) + \epsilon
 \end{equation}
 
-donde $\mathcal{F}$ representa una aproximación del operador físico de propagación fotoacústica. En la práctica, este operador encapsula las complejas relaciones descritas por las ecuaciones de onda fotoacústica presentadas en la sección \ref{sec:fundamentos}. La red neuronal actúa como un aproximador universal de esta función, aprendiendo a mapear las imágenes a sus correspondientes señales acústicas sin necesidad de resolver explícitamente las ecuaciones diferenciales parciales subyacentes. El término $\epsilon$ modela tanto el ruido del sistema como los errores de aproximación inherentes a este enfoque.
+\noindent donde $\mathcal{F}$ representa una aproximación del operador físico de propagación fotoacústica. En la práctica, este operador encapsula las complejas relaciones descritas por las ecuaciones de onda fotoacústica presentadas en la sección \ref{sec:fundamentos}. La red neuronal actúa como un aproximador universal de esta función, aprendiendo a mapear las imágenes a sus correspondientes señales acústicas sin necesidad de resolver explícitamente las ecuaciones diferenciales parciales subyacentes. El término $\epsilon$ modela tanto el ruido del sistema como los errores de aproximación inherentes a este enfoque.
 
 La red optimiza:
 \begin{equation}
     \mathcal{L}_B = \text{MSE}(\hat{S}, S)
 \end{equation}
 
-donde $S_{pred}$ es la señal acústica predicha por la red y $S_{true}$ es la señal acústica medida. Este entrenamiento permite a la red supervisora aprender implícitamente las características físicas del proceso fotoacústico, actuando como un simulador aprendido del sistema físico.
+\noindent donde $\hat{S}$ es la señal acústica predicha por la red y $S$ es la señal acústica medida. Este entrenamiento permite a la red supervisora aprender implícitamente las características físicas del proceso fotoacústico, actuando como un simulador aprendido del sistema físico.
 
 \subsection{Flujo de Datos}
 
@@ -160,7 +170,7 @@ La estructura del fine-tuning involucra cuatro términos de pérdida complementa
     \mathcal{L}_{total} = \lambda_{direct} \mathcal{L}_{direct} + \lambda_{physical} \mathcal{L}_{physical} + \lambda_{struct} \mathcal{L}_{struct} + \lambda_{similarity} \mathcal{P}_{similarity}
 \end{equation}
 
-donde $\mathcal{L}_{direct}$ mide la discrepancia entre la imagen reconstruida $\hat{I}$ y la imagen objetivo $I$ como $\mathcal{L}_{direct} = \text{MSE}(\hat{I}, I)$; $\mathcal{L}_{physical}$ evalúa la consistencia física comparando la señal acústica predicha $\hat{S}$ con la señal real $S$ mediante $\mathcal{L}_{physical} = \text{MSE}(\hat{S}, S)$; $\mathcal{L}_{struct}$ preserva las características estructurales de la imagen como $\mathcal{L}_{struct} = 1 - \text{SSIM}(\hat{I}, I)$; y $\mathcal{P}_{sim}$ es un término de penalización que previene que la red tome atajos durante el aprendizaje, definido como $\mathcal{P}_{sim} = \text{cos\_similarity}(\hat{I}, S)$.
+\noindent donde $\mathcal{L}_{direct}$ mide la discrepancia entre la imagen reconstruida $\hat{I}$ y la imagen objetivo $I$ como $\mathcal{L}_{direct} = \text{MSE}(\hat{I}, I)$; $\mathcal{L}_{physical}$ evalúa la consistencia física comparando la señal acústica predicha $\hat{S}$ con la señal real $S$ mediante $\mathcal{L}_{physical} = \text{MSE}(\hat{S}, S)$; $\mathcal{L}_{struct}$ preserva las características estructurales de la imagen como $\mathcal{L}_{struct} = 1 - \text{SSIM}(\hat{I}, I)$; y $\mathcal{P}_{sim}$ es un término de penalización que previene que la red tome atajos durante el aprendizaje, definido como $\mathcal{P}_{sim} = \text{cos\_similarity}(\hat{I}, S)$.
 
 Los coeficientes $\lambda$ ponderan la contribución de cada término en la pérdida total. Durante el fine-tuning, la red supervisora se mantiene con sus pesos congelados, actuando como un evaluador fijo de la consistencia física de las reconstrucciones. Esta red toma la imagen reconstruida $\hat{I}$ y genera una predicción de la señal acústica $\hat{S}$ que debería producir dicha imagen.
 
@@ -200,19 +210,6 @@ El proceso de discretización transforma la PDE en un sistema de ecuaciones de e
 
 donde $\mathbf{x}_k = [p_k, p_{k-1}]^T$ es el vector de estado que contiene los perfiles de presión en los pasos de tiempo actual y anterior; $\mathbf{A}$ es la matriz de transición de estado que encapsula las propiedades acústicas del medio; $\mathbf{g}$ es el vector de entrada que relaciona la excitación con el cambio de estado; $u_k = i_k - i_{k-1}$ es la diferencia de la intensidad del láser entre pasos de tiempo consecutivos; $y_k$ es la medición de presión en la superficie de la muestra; y $w_k$ es el ruido de medición.
 
-El vector $\mathbf{g}$ contiene implícitamente la información sobre el perfil de absorción óptica $\mu(z)$ a través del vector $\mathbf{d}$:
-
-\begin{equation}
-    \mathbf{d} = \begin{bmatrix} 
-    \mu_0 \\ 
-    \mu_1 a_0 \\ 
-    \mu_2 a_1 a_0 \\ 
-    \vdots \\ 
-    \mu_{N_z-1} a_{N_z-2} a_{N_z-3} \cdots a_1 a_0 
-    \end{bmatrix}
-\end{equation}
-
-donde $a_n = e^{-\mu_n \Delta z}$ representa la atenuación de la intensidad del láser entre los puntos de la malla $z_n$ y $z_{n+1}$. Este término permite considerar la disminución de la intensidad del láser con la profundidad debido a la absorción.
 
 \subsubsection{Implementación Numérica}
 
@@ -237,11 +234,48 @@ donde $\mathbf{M}_4 = -\mathbf{M}_1^{-1}\mathbf{M}_2$, $\mathbf{M}_5 = -\mathbf{
 
 Para una señal de modulación láser $i_k$ dada, calculamos $u_k = i_k - i_{k-1}$, propagamos el sistema de estado desde una condición inicial $\mathbf{x}_0 = \mathbf{0}$ utilizando la ecuación de estado, y extraemos las mediciones de presión $y_k = \mathbf{c}^T\mathbf{x}_k$ en la superficie de la muestra ($z=0$).
 
+El vector $\mathbf{g}$ contiene implícitamente la información sobre el perfil de absorción óptica $\mu(z)$ a través del vector $\mathbf{d}$:
+
+\begin{equation}
+    \mathbf{d} = \begin{bmatrix} 
+    \mu_0 \\ 
+    \mu_1 a_0 \\ 
+    \mu_2 a_1 a_0 \\ 
+    \vdots \\ 
+    \mu_{N_z-1} a_{N_z-2} a_{N_z-3} \cdots a_1 a_0 
+    \end{bmatrix}
+\end{equation}
+
+\noindent donde $a_n = e^{-\mu_n \Delta z}$ representa la atenuación de la intensidad del láser entre los puntos de la malla $z_n$ y $z_{n+1}$. Este término permite considerar la disminución de la intensidad del láser con la profundidad debido a la absorción.
+
 Esta simulación produce señales fotoacústicas que consideran la atenuación acústica dependiente de la frecuencia, la disminución de la intensidad del láser con la profundidad, y permite utilizar perfiles de absorción arbitrarios.
+
+\subsubsection{Justificación de los Parámetros de Discretización}
+
+La selección de los pasos temporal ($\Delta t$) y espacial ($\Delta z$) en la discretización se basa en criterios de estabilidad del modelo en espacio de estados discreto. Según el Teorema 3.4 de estabilidad asintótica \cite{Lang2017}, los pasos deben satisfacer la condición:
+
+\begin{equation}
+    2 \cos\left(\frac{k\pi}{N_z + 1}\right) - 2 > -\frac{4\Delta z^2}{c_0^2 \Delta t^2} \quad (1 \leq k \leq N_z)
+\end{equation}
+
+Esta condición puede expresarse equivalentemente como:
+\begin{equation}
+    \lambda_k(\mathbf{D}) > -4\alpha
+\end{equation}
+donde $\lambda_k(\mathbf{D})$ son los eigenvalores de la matriz de diferencias finitas $\mathbf{D}$ y $\alpha = \frac{1}{c_0^2 \Delta t^2}$.
+
+Esta condición asegura que todos los eigenvalores de la matriz de estados $\mathbf{A}$ estén dentro del círculo unitario, garantizando:
+\begin{itemize}
+    \item \textbf{Estabilidad asintótica} del sistema discreto
+    \item \textbf{Convergencia} de la solución numérica
+    \item \textbf{Ausencia de modos inestables} que crezcan sin control
+\end{itemize}
+
+Esta condición es esencialmente una adaptación del criterio de Courant-Friedrichs-Lewy (CFL) para la ecuación de Stokes con atenuación, y permite elegir $\Delta t$ y $\Delta z$ de manera informada antes de ejecutar la simulación.
 
 \subsubsection{Parámetros de Simulación}
 
-Los principales parámetros utilizados en nuestras simulaciones son:
+Los principales parámetros utilizados en nuestras simulaciones, validados mediante los criterios de estabilidad anteriores, son:
 
 \begin{table}[h]
 \centering

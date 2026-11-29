@@ -19,15 +19,75 @@
 }
 
 \begin{document}
-\begin{titlepage}
-    \centering  
-    \title{Reconstrucción Física-Guiada de Imágenes Fotoacústicas mediante Redes Neuronales Duales} 
-    \author{Maximiliano Galindo}
-    \qualifications{Licenciatura en Física, Maestría en Ciencias}
-    \degree{Maestría en Ciencias}
-    \institution{Universidad Nacional Autónoma de México}
-    \date{Enero 2022}
-\end{titlepage}
+	\begin{titlepage}
+		\setlength{\parindent}{0pt} \setlength{\parskip}{0pt}
+	
+		\begin{center}
+			\vfill 
+			
+			\begin{minipage}{\textwidth}
+				
+				\newcolumntype{V}{>{\centering\arraybackslash} m{.17\textwidth} }
+				\newcolumntype{C}{>{\centering\arraybackslash} m{.56\textwidth} }
+				
+				\begin{center}
+					\includegraphics[width=4.5cm]{images_2/UNAM_LOGO2.png}    
+				\end{center}   
+				% Encapsular \Huge dentro de llaves para limitar su alcance
+				\begin{center}
+					{\Huge\textbf{Universidad Nacional Aut\'onoma de M\'exico}}\par
+				\end{center} 
+				
+			\end{minipage}
+				
+			\vfill
+			
+			\begin{minipage}{0.7\textwidth}
+				\begin{center}
+					\large Posgrado en Ciencia e Ingeniería de la Computación
+				\end{center}
+			\end{minipage}
+			% 
+			\begin{center}
+				
+				\vfill
+				%\medskip \rule{.9\textwidth}{2pt}
+				\vfill
+				\large Reconstrucción Física-Guiada de Imágenes Fotoacústicas Mediante Redes Neuronales Duales
+				%{\Large \bfseries  \title   }
+				
+				%\medskip \rule{.9\textwidth}{2pt}
+			\end{center}
+			
+			\begin{center}
+				\vspace*{1cm}
+				{\huge T E S I S}\\
+				\vspace*{1cm}
+				que para optar por el grado de \\ \bigskip
+				{\large {Maestro en Ingenier\'ia (Computación)}} \\ \bigskip
+				
+				%PRESENTA:\\ \medskip
+				\begin{center}
+					PRESENTA: \\
+					\large Maximiliano de Jesús Galindo Hernández
+				\end{center}
+				
+				\bigskip
+				
+				Tutores Principales: \\
+				Dr. Luis Agustín Alvarez-Icaza Longoria\\
+			
+				Dr. Roberto Giovanni Ramírez Chavarría\\
+			\end{center}
+			
+			\vfill
+			
+			\begin{center}
+				{México,CDMX. (Septiembre) 2025}\\
+			\end{center}
+			\cleardoublepage
+		\end{center}
+	\end{titlepage}
 
 \beginfrontmatter
 %%%%% --------- Abstract --------- %%%%%
@@ -46,11 +106,12 @@
 
 % \subsection*{Declaración del autor}\sectionisincomplete
 
-\subsection*{Supervisores}
-Dr. Luis Agustín Alvarez-Icaza Longoria \affil{1}, y Dr. Roberto Giovanni Ramírez Chavarría\affil{1}
+% \subsection*{Supervisores}
+% Dr. Luis Agustín Alvarez-Icaza Longoria \affil{1}, y Dr. Roberto Giovanni Ramírez Chavarría\affil{2}
 
-\makelongaffil{1}{Investigador Titular C}{Instituto de Ingeniería}{Universidad Nacional Autónoma de México}
-% \makeshortaffil{2}{Investigador Titular C}{Instituto de Ingeniería}{Universidad Nacional Autónoma de México}
+% \makelongaffil{1}{Investigador Titular C}{Instituto de Ingeniería}{Universidad Nacional Autónoma de México}
+
+% \makeshortaffil{2}{Investigador Titular A}{Instituto de Ingeniería}{Universidad Nacional Autónoma de México}
 
 
 %%%%% ----- Publications ----- %%%%%
@@ -113,9 +174,9 @@ Dr. Luis Agustín Alvarez-Icaza Longoria \affil{1}, y Dr. Roberto Giovanni Ramí
 \input{7_Conclusion}
 
 %%%%% ------ Appendices ------ %%%%% % Añadido apéndices
-% \appendix
-% \maincontent{Apéndices}
-% \input{8_Appendices}
+\appendix
+\maincontent{Apéndices}
+\input{8_Appendices}
 
 %%%%% ------ References ------ %%%%%
 % \backmatter{Referencias}

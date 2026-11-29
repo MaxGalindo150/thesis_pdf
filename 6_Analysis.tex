@@ -14,57 +14,45 @@ Los perfiles de entrenamiento revelaron un hallazgo inesperado pero significativ
 
 Este efecto estabilizador puede explicarse por el hecho de que la física del problema impone restricciones globales coherentes que limitan el espacio de soluciones posibles. Sin estas restricciones, la red neural tiende a sobreajustarse a características superficiales que pueden variar significativamente entre diferentes imágenes, resultando en un rendimiento inconsistente. La incorporación del conocimiento físico mediante la red supervisora proporciona una guía adicional que orienta el proceso de optimización hacia soluciones físicamente válidas, reduciendo la variabilidad en el rendimiento y mejorando la generalización.
 
-\subsection{Distribución No Uniforme de Mejoras}
+\subsection{Interpretación Mecanística del Efecto Físico}
 
-El análisis de dispersión reveló que las mejoras no se distribuyen uniformemente entre todos los casos de prueba. Mientras que la mayoría de los casos muestran mejoras moderadas (5-20\% en PSNR), existe un subconjunto significativo donde la mejora es sustancialmente mayor (superior al 30\%). Esta distribución no uniforme sugiere que el método propuesto no solo mejora el rendimiento promedio, sino que también eleva dramáticamente el límite superior de calidad alcanzable en ciertos casos específicos.
+El análisis de los perfiles de entrenamiento sugiere que el componente físico no actúa únicamente como un término de regularización, sino como un mecanismo de estabilización activo. La correlación reducida con métricas de complejidad ($r=-0.16$ vs $r=-0.31$) para el modelo completo indica que la física del problema proporciona restricciones globales que limitan el espacio de soluciones de manera coherente.
 
-Adicionalmente, los datos indican que existen factores adicionales más allá de la simple complejidad o densidad de bordes que influyen en el rendimiento del modelo. La sustancial dispersión vertical en los gráficos de correlación, especialmente para el modelo de fine-tuning completo, revela que la arquitectura propuesta captura características más profundas y específicas en cada imagen que no pueden reducirse a métricas generales de complejidad.
+Esta interpretación se alinea con la teoría de regularización en problemas inversos mal condicionados, donde la incorporación de conocimiento a priori puede transformar un problema ill-posed en uno well-posed. En nuestro contexto, la red supervisora actúa como un operador que impone consistencia física, efectivamente reduciendo la dimensionalidad del espacio de soluciones factibles.
 
-Esta observación tiene implicaciones importantes para aplicaciones clínicas, donde la mejora significativa en casos particulares podría ser crítica para el diagnóstico preciso de condiciones específicas. La capacidad del modelo para lograr mejoras sustanciales en ciertos casos desafiantes podría traducirse en una mayor sensibilidad diagnóstica precisamente donde más se necesita.
+\section{Posicionamiento Metodológico en el Estado del Arte}
 
-\section{Comparación con Métodos Alternativos}
+\subsection{Contribución Conceptual}
 
-\subsection{Ventajas sobre Métodos PINN Tradicionales}
+El enfoque propuesto introduce un paradigma novedoso en la intersección entre conocimiento físico y aprendizaje automático. A diferencia de los PINN tradicionales que incorporan ecuaciones diferenciales directamente en la función de pérdida, nuestro método utiliza una arquitectura dual que separa la reconstrucción del modelado físico. Esta separación permite mayor flexibilidad arquitectónica y eficiencia computacional.
 
-Comparado con los métodos de Physics-Informed Neural Networks (PINN) tradicionales, nuestro enfoque ofrece varias ventajas significativas. En primer lugar, la eficiencia computacional es sustancialmente mayor. Mientras que los PINN tradicionales requieren la evaluación de derivadas durante el entrenamiento, lo que aumenta significativamente el costo computacional, nuestro enfoque dual aprende implícitamente la física del problema sin necesidad de calcular derivadas explícitamente. Esta diferencia se traduce en tiempos de entrenamiento más cortos y requisitos de memoria reducidos, facilitando la aplicación del método en escenarios con recursos computacionales limitados.
+Comparado con enfoques puramente basados en datos, nuestro método mantiene la capacidad de capturar patrones complejos mientras incorpora restricciones físicas de manera implícita. Esta combinación resulta en un framework que aprovecha las fortalezas de ambos paradigmas sin heredar completamente sus limitaciones.
 
-Otra ventaja destacable es el balance estable de pérdidas que ofrece nuestra aproximación. Los PINN a menudo enfrentan desafíos durante el entrenamiento debido al desbalance entre los términos de pérdida física y de datos, como se discute en Zhou et al. \cite{zhou2020physics}. Nuestro enfoque de fine-tuning con supervisión física proporciona un mecanismo natural para equilibrar estas diferentes fuentes de información, permitiendo una convergencia más estable y resultados más consistentes.
+\subsection{Ventajas Computacionales}
 
-La flexibilidad arquitectónica constituye una tercera ventaja fundamental. Al separar la reconstrucción y la supervisión física en dos redes independientes, nuestro enfoque permite mayor libertad en el diseño arquitectónico, posibilitando que cada red se especialice en su tarea específica. Esta separación de responsabilidades facilita la adaptación del método a diferentes escenarios y la experimentación con diversas arquitecturas para cada componente del sistema.
+La eficiencia computacional constituye una ventaja práctica significativa. Mientras que los PINN tradicionales requieren evaluación de derivadas durante el entrenamiento (aumentando el costo computacional), nuestro enfoque aprende implícitamente la física sin cálculos explícitos de derivadas. Esta diferencia se traduce en tiempos de entrenamiento reducidos y menor consumo de memoria.
 
-\subsection{Ventajas sobre Métodos Puramente Basados en Datos}
-
-En comparación con enfoques de deep learning que no incorporan restricciones físicas explícitas, nuestro método demostró ventajas significativas en términos de robustez, calidad de reconstrucción y consistencia física. La incorporación de conocimiento físico mejora notablemente la robustez del modelo frente a variaciones en la complejidad de la imagen, como lo evidencia la menor correlación negativa con la entropía de imagen en el modelo completo ($r=-0.16$) comparado con el modelo sin componente física ($r=-0.31$).
-
-El análisis visual demostró que nuestro enfoque preserva mejor las estructuras vasculares finas, que son particularmente importantes en aplicaciones clínicas. Esta mejora en la preservación de detalles estructurales se refleja cuantitativamente en el aumento del 14.5\% en la métrica SSIM, que es especialmente sensible a la similitud estructural entre imágenes.
-
-Adicionalmente, la incorporación de restricciones físicas contribuye significativamente a la reducción de artefactos en las imágenes reconstruidas, como se evidencia en los mapas de error y los perfiles de intensidad presentados en el capítulo anterior. La consistencia física impuesta por la red supervisora actúa como un filtro natural que penaliza reconstrucciones físicamente implausibles, reduciendo la aparición de características espurias y falsos positivos que podrían comprometer la interpretabilidad clínica de las imágenes.
-
-\subsection{Posicionamiento en el Estado del Arte}
-
-Nuestro enfoque se posiciona estratégicamente como un punto medio entre los métodos puramente basados en datos y los PINN tradicionales, ofreciendo un equilibrio óptimo entre eficiencia computacional, calidad de reconstrucción y consistencia física. A diferencia de los enfoques híbridos existentes que utilizan redes neuronales para post-procesar reconstrucciones obtenidas con métodos tradicionales \cite{guan2020fully}, nuestro método aprende directamente de los datos crudos, lo que potencialmente permite capturar relaciones más complejas entre las señales fotoacústicas y las imágenes reconstruidas.
-
-Esta posición intermedia en el espectro metodológico aprovecha lo mejor de ambos mundos: la capacidad de generalización y flexibilidad de los métodos basados en datos, y la consistencia física y robustez de los métodos basados en principios físicos. El resultado es un framework que no solo mejora el rendimiento cuantitativo, sino que también produce reconstrucciones cualitativamente superiores con mayor relevancia clínica potencial.
+El balance estable de pérdidas representa otra ventaja operacional. Los PINN enfrentan frecuentemente desafíos de convergencia debido al desbalance entre términos físicos y de datos. Nuestro enfoque de fine-tuning proporciona un mecanismo natural para equilibrar estas fuentes de información.
 
 \section{Implicaciones para la Reconstrucción Fotoacústica}
 
-\subsection{Avances en Calidad de Reconstrucción}
+\subsection{Avances Conceptuales en Problemas Inversos}
 
-Los resultados experimentales demostraron mejoras sustanciales en todas las métricas de calidad evaluadas. La reducción del 30.7\% en MSE, mejora del 18.9\% en MAE y incremento del 14.5\% en SSIM representan avances significativos en el estado del arte de la reconstrucción fotoacústica. Estas mejoras son particularmente relevantes considerando que la reconstrucción fotoacústica representa un problema inverso mal condicionado donde pequeñas mejoras numéricas pueden traducirse en beneficios clínicos sustanciales.
+Los resultados obtenidos trascienden el dominio específico de la imagen fotoacústica, ofreciendo insights sobre la incorporación de conocimiento físico en problemas inversos mal condicionados. La demostración de que restricciones físicas pueden actuar como estabilizadores del aprendizaje sugiere aplicabilidad a otros dominios de imagen médica donde la física subyacente es conocida pero computacionalmente costosa de incorporar directamente.
 
-El análisis detallado de las métricas reveló además que las mejoras no se limitan a un aspecto particular de la calidad de imagen, sino que abarcan tanto la precisión numérica (MSE, MAE) como la calidad perceptual (SSIM, PSNR). Esta mejora global sugiere que el método propuesto aborda de manera efectiva múltiples aspectos del desafiante problema de reconstrucción fotoacústica.
+La metodología dual propuesta podría generalizarse a problemas como tomografía computarizada, resonancia magnética, o tomografía por impedancia eléctrica, donde una red supervisora podría aprender el modelo físico de adquisición mientras otra red se especializa en la reconstrucción.
 
-La consistencia de estas mejoras a través de diferentes configuraciones experimentales y niveles de complejidad de imagen demuestra la robustez del método propuesto y su potencial para aplicación en escenarios diversos. La capacidad del modelo para mantener un alto rendimiento incluso en casos complejos es especialmente prometedora para aplicaciones clínicas, donde la variabilidad anatómica y la presencia de patologías pueden incrementar significativamente la complejidad de las imágenes.
+\subsection{Consideraciones para Translación Clínica}
 
-\subsection{Potencial Aplicación Clínica}
+Los hallazgos sobre la preservación mejorada de estructuras vasculares finas tienen implicaciones directas para aplicaciones diagnósticas. La capacidad del modelo para mantener detalles estructurales críticos podría ser especialmente valiosa en:
 
-El análisis visual de los resultados reveló características con implicaciones directas para potenciales aplicaciones clínicas de la imagen fotoacústica. La preservación mejorada de estructuras vasculares finas observada en las reconstrucciones del modelo propuesto podría ser crucial para el diagnóstico de condiciones que afectan la microvasculatura, como la retinopatía diabética o ciertos tipos de cáncer donde los cambios en el patrón vascular constituyen biomarcadores importantes.
+\begin{itemize}
+    \item \textbf{Oftalmología}: Detección temprana de retinopatía diabética mediante análisis de microvasculatura retinal
+    \item \textbf{Oncología}: Caracterización de angiogénesis tumoral para evaluación de respuesta terapéutica
+    \item \textbf{Dermatología}: Evaluación de lesiones cutáneas mediante análisis de patrones vasculares
+\end{itemize}
 
-La notable disminución de artefactos y ruido de fondo en las imágenes reconstruidas podría mejorar significativamente la confiabilidad del diagnóstico basado en imágenes fotoacústicas. Esta reducción de artefactos es particularmente relevante en contextos clínicos, donde la presencia de características espurias puede conducir a interpretaciones erróneas y comprometer la precisión diagnóstica.
-
-El mejor contraste entre estructuras vasculares y fondo logrado por el modelo propuesto facilitaría la identificación de anomalías sutiles que podrían pasar desapercibidas con métodos de reconstrucción convencionales. Este incremento en el contraste podría traducirse en una mayor sensibilidad para la detección temprana de patologías, un factor crítico para mejorar el pronóstico en numerosas condiciones clínicas.
-
-La robustez del modelo frente a diferentes niveles de complejidad anatómica, demostrada en el análisis de dispersión, sugiere una buena capacidad de generalización a la variabilidad encontrada en entornos clínicos reales. Esta característica es esencial para la traducción efectiva de la tecnología desde el laboratorio a la práctica clínica, donde la diversidad anatómica y patológica representa un desafío considerable para los sistemas de imagen médica.
+La reducción de artefactos observada podría disminuir la tasa de falsos positivos en interpretación clínica, mejorando la especificidad diagnóstica en aplicaciones donde la precisión es crítica.
 
 \section{Limitaciones del Estudio Actual}
 

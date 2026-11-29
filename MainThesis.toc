@@ -29,80 +29,94 @@
 \contentsline {subsection}{\numberline {3.1.4}Deep Learning en Reconstrucción Fotoacústica}{19}{}%
 \contentsline {section}{\numberline {3.2}Enfoque Propuesto}{20}{}%
 \contentsline {subsection}{\numberline {3.2.1}Arquitectura del Sistema}{20}{}%
-\contentsline {subsection}{\numberline {3.2.2}Preentrenamiento Individual}{20}{}%
-\contentsline {subsubsection}{Red Reconstructora}{20}{}%
+\contentsline {subsection}{\numberline {3.2.2}Preentrenamiento Individual}{22}{}%
+\contentsline {subsubsection}{Red Reconstructora}{22}{}%
 \contentsline {subsubsection}{Red Supervisora}{22}{}%
 \contentsline {subsection}{\numberline {3.2.3}Flujo de Datos}{22}{}%
-\contentsline {subsection}{\numberline {3.2.4}Fine-tuning con Supervisión Física}{22}{}%
+\contentsline {subsection}{\numberline {3.2.4}Fine-tuning con Supervisión Física}{23}{}%
 \contentsline {subsection}{\numberline {3.2.5}Simulación de Señales Fotoacústicas mediante Modelo de Espacio de Estados}{23}{}%
 \contentsline {subsubsection}{Fundamento del Modelo de Espacio de Estados}{23}{}%
 \contentsline {subsubsection}{Proceso de Discretización}{24}{}%
 \contentsline {subsubsection}{Implementación Numérica}{24}{}%
-\contentsline {subsubsection}{Parámetros de Simulación}{25}{}%
-\contentsline {chapter}{\numberline {4}Implementación}{26}{}%
-\contentsline {section}{\numberline {4.1}Especificaciones Técnicas}{26}{}%
-\contentsline {subsection}{\numberline {4.1.1}Arquitectura del Sistema}{26}{}%
-\contentsline {subsection}{\numberline {4.1.2}Hiperparámetros de Entrenamiento}{28}{}%
-\contentsline {paragraph}{Preentrenamiento}{28}{}%
-\contentsline {paragraph}{Fine-tuning}{28}{}%
-\contentsline {section}{\numberline {4.2}Pipeline de Entrenamiento}{29}{}%
-\contentsline {subsection}{\numberline {4.2.1}Obtención de Datos}{29}{}%
-\contentsline {subsection}{\numberline {4.2.2}Preentrenamiento}{30}{}%
-\contentsline {subsection}{\numberline {4.2.3}Fine-tuning}{30}{}%
-\contentsline {section}{\numberline {4.3}Métricas de Evaluación}{31}{}%
-\contentsline {subsection}{\numberline {4.3.1}Calidad de Reconstrucción}{31}{}%
-\contentsline {subsection}{\numberline {4.3.2}Análisis Visuales Específicos}{32}{}%
-\contentsline {subsection}{\numberline {4.3.3}Análisis Estadístico y Correlación}{32}{}%
-\contentsline {chapter}{\numberline {5}Experimentos y Resultados}{33}{}%
-\contentsline {section}{\numberline {5.1}Diseño Experimental}{33}{}%
-\contentsline {subsection}{\numberline {5.1.1}Conjunto de Datos}{33}{}%
-\contentsline {subsection}{\numberline {5.1.2}Configuración de Experimentos}{33}{}%
-\contentsline {subsection}{\numberline {5.1.3}Métricas de Evaluación}{34}{}%
-\contentsline {section}{\numberline {5.2}Análisis del Proceso de Entrenamiento Dual}{34}{}%
-\contentsline {subsection}{\numberline {5.2.1}Dinámica del Preentrenamiento}{34}{}%
-\contentsline {subsection}{\numberline {5.2.2}Dinámica de Transferencia de Conocimiento en el Fine-tuning}{35}{}%
-\contentsline {section}{\numberline {5.3}Contribución de Componentes Específicos}{37}{}%
-\contentsline {subsection}{\numberline {5.3.1}Impacto del Componente de Supervisión Física}{37}{}%
-\contentsline {subsection}{\numberline {5.3.2}Rol del Componente Estructural}{39}{}%
-\contentsline {subsection}{\numberline {5.3.3}Sinergia entre Componentes}{40}{}%
-\contentsline {section}{\numberline {5.4}Análisis Comparativo Integral}{40}{}%
-\contentsline {subsection}{\numberline {5.4.1}Perfil de Mejora Multimétrico}{40}{}%
-\contentsline {subsection}{\numberline {5.4.2}Análisis por Categorías de Métricas}{41}{}%
-\contentsline {subsection}{\numberline {5.4.3}Implicaciones para la Reconstrucción Fotoacústica}{42}{}%
-\contentsline {subsection}{\numberline {5.4.4}Análisis de Dispersión de Casos}{42}{}%
-\contentsline {section}{\numberline {5.5}Visualización de Resultados}{44}{}%
-\contentsline {subsection}{\numberline {5.5.1}Ejemplos Representativos de Reconstrucción}{44}{}%
-\contentsline {subsection}{\numberline {5.5.2}Análisis Espacial Comparativo}{46}{}%
-\contentsline {subsection}{\numberline {5.5.3}Perfiles de Intensidad}{47}{}%
-\contentsline {subsection}{\numberline {5.5.4}Visualización de Características Aprendidas}{47}{}%
-\contentsline {subsection}{\numberline {5.5.5}Hallazgos Clave del Análisis Visual}{49}{}%
-\contentsline {section}{\numberline {5.6}Interpretación de los Hallazgos Experimentales}{50}{}%
-\contentsline {subsection}{\numberline {5.6.1}Complementariedad entre Conocimiento Físico y Aprendizaje de Datos}{50}{}%
-\contentsline {subsection}{\numberline {5.6.2}La Física como Mecanismo de Estabilización del Aprendizaje}{50}{}%
-\contentsline {subsection}{\numberline {5.6.3}Distribución No Uniforme de Mejoras}{51}{}%
-\contentsline {section}{\numberline {5.7}Comparación con Métodos Alternativos}{51}{}%
-\contentsline {subsection}{\numberline {5.7.1}Ventajas sobre Métodos PINN Tradicionales}{51}{}%
-\contentsline {subsection}{\numberline {5.7.2}Ventajas sobre Métodos Puramente Basados en Datos}{52}{}%
-\contentsline {subsection}{\numberline {5.7.3}Posicionamiento en el Estado del Arte}{52}{}%
-\contentsline {section}{\numberline {5.8}Implicaciones para la Reconstrucción Fotoacústica}{52}{}%
-\contentsline {subsection}{\numberline {5.8.1}Avances en Calidad de Reconstrucción}{53}{}%
-\contentsline {subsection}{\numberline {5.8.2}Potencial Aplicación Clínica}{53}{}%
-\contentsline {section}{\numberline {5.9}Limitaciones del Estudio Actual}{54}{}%
-\contentsline {section}{\numberline {5.10}Reflexiones sobre el Enfoque Metodológico}{54}{}%
-\contentsline {subsection}{\numberline {5.10.1}Balance entre Rigor Físico y Pragmatismo Computacional}{54}{}%
-\contentsline {subsection}{\numberline {5.10.2}Generalización del Enfoque Metodológico}{55}{}%
-\contentsline {chapter}{\numberline {6}Conclusiones y Trabajo Futuro}{56}{}%
-\contentsline {section}{\numberline {6.1}Conclusiones}{56}{}%
-\contentsline {subsection}{\numberline {6.1.1}Sobre la Estrategia de Entrenamiento Dual}{56}{}%
-\contentsline {subsection}{\numberline {6.1.2}Sobre el Aprendizaje Simultáneo de Problemas Directo e Inverso}{57}{}%
-\contentsline {subsection}{\numberline {6.1.3}Sobre la Contribución de los Componentes de la Función de Pérdida}{57}{}%
-\contentsline {subsection}{\numberline {6.1.4}Sobre la Generalización del Enfoque Metodológico}{58}{}%
-\contentsline {subsection}{\numberline {6.1.5}Conclusiones Generales}{58}{}%
-\contentsline {section}{\numberline {6.2}Trabajo Futuro}{59}{}%
-\contentsline {subsection}{\numberline {6.2.1}Validación con Datos Reales}{59}{}%
-\contentsline {subsection}{\numberline {6.2.2}Avances Arquitectónicos}{59}{}%
-\contentsline {subsection}{\numberline {6.2.3}Extensión a Reconstrucción Tridimensional}{60}{}%
-\contentsline {subsection}{\numberline {6.2.4}Refinamiento de Modelos Físicos}{60}{}%
-\contentsline {subsection}{\numberline {6.2.5}Aplicación a Otros Problemas Inversos}{61}{}%
-\contentsline {subsection}{\numberline {6.2.6}Investigación en Transferencia de Conocimiento Físico}{61}{}%
-\contentsline {section}{\numberline {6.3}Consideraciones Finales}{61}{}%
+\contentsline {subsubsection}{Justificación de los Parámetros de Discretización}{25}{}%
+\contentsline {subsubsection}{Parámetros de Simulación}{26}{}%
+\contentsline {chapter}{\numberline {4}Implementación}{27}{}%
+\contentsline {section}{\numberline {4.1}Especificaciones Técnicas}{27}{}%
+\contentsline {subsection}{\numberline {4.1.1}Arquitectura del Sistema}{27}{}%
+\contentsline {subsection}{\numberline {4.1.2}Hiperparámetros de Entrenamiento}{29}{}%
+\contentsline {paragraph}{Preentrenamiento}{29}{}%
+\contentsline {paragraph}{Fine-tuning}{29}{}%
+\contentsline {section}{\numberline {4.2}Pipeline de Entrenamiento}{30}{}%
+\contentsline {subsection}{\numberline {4.2.1}Obtención de Datos}{30}{}%
+\contentsline {subsection}{\numberline {4.2.2}Preentrenamiento}{31}{}%
+\contentsline {subsection}{\numberline {4.2.3}Fine-tuning}{31}{}%
+\contentsline {subsubsection}{Mecánica del Proceso de Fine-tuning}{31}{}%
+\contentsline {subsubsection}{Dinámicas de Convergencia y Transferencia de Conocimiento}{32}{}%
+\contentsline {subsubsection}{Validación mediante Estudios de Ablación}{32}{}%
+\contentsline {section}{\numberline {4.3}Métricas de Evaluación}{32}{}%
+\contentsline {subsection}{\numberline {4.3.1}Calidad de Reconstrucción}{33}{}%
+\contentsline {subsection}{\numberline {4.3.2}Análisis Visuales Específicos}{34}{}%
+\contentsline {subsection}{\numberline {4.3.3}Análisis Estadístico y Correlación}{34}{}%
+\contentsline {chapter}{\numberline {5}Experimentos y Resultados}{36}{}%
+\contentsline {section}{\numberline {5.1}Diseño Experimental}{36}{}%
+\contentsline {subsection}{\numberline {5.1.1}Conjunto de Datos}{36}{}%
+\contentsline {subsection}{\numberline {5.1.2}Configuración de Experimentos}{36}{}%
+\contentsline {subsection}{\numberline {5.1.3}Métricas de Evaluación}{37}{}%
+\contentsline {section}{\numberline {5.2}Análisis del Proceso de Entrenamiento Dual}{37}{}%
+\contentsline {subsection}{\numberline {5.2.1}Dinámica del Preentrenamiento}{37}{}%
+\contentsline {subsection}{\numberline {5.2.2}Dinámica de Transferencia de Conocimiento en el Fine-tuning}{38}{}%
+\contentsline {section}{\numberline {5.3}Contribución de Componentes Específicos}{40}{}%
+\contentsline {subsection}{\numberline {5.3.1}Impacto del Componente de Supervisión Física}{40}{}%
+\contentsline {subsection}{\numberline {5.3.2}Rol del Componente Estructural}{42}{}%
+\contentsline {subsection}{\numberline {5.3.3}Sinergia entre Componentes}{43}{}%
+\contentsline {section}{\numberline {5.4}Análisis Comparativo Integral}{43}{}%
+\contentsline {subsection}{\numberline {5.4.1}Perfil de Mejora Multimétrico}{43}{}%
+\contentsline {subsection}{\numberline {5.4.2}Análisis por Categorías de Métricas}{44}{}%
+\contentsline {subsection}{\numberline {5.4.3}Implicaciones para la Reconstrucción Fotoacústica}{45}{}%
+\contentsline {subsection}{\numberline {5.4.4}Análisis de Dispersión de Casos}{45}{}%
+\contentsline {section}{\numberline {5.5}Visualización de Resultados}{47}{}%
+\contentsline {subsection}{\numberline {5.5.1}Ejemplos Representativos de Reconstrucción}{47}{}%
+\contentsline {subsection}{\numberline {5.5.2}Análisis Espacial Comparativo}{49}{}%
+\contentsline {subsection}{\numberline {5.5.3}Perfiles de Intensidad}{50}{}%
+\contentsline {subsection}{\numberline {5.5.4}Visualización de Características Aprendidas}{51}{}%
+\contentsline {subsection}{\numberline {5.5.5}Hallazgos Clave del Análisis Visual}{52}{}%
+\contentsline {section}{\numberline {5.6}Interpretación de los Hallazgos Experimentales}{53}{}%
+\contentsline {subsection}{\numberline {5.6.1}Complementariedad entre Conocimiento Físico y Aprendizaje de Datos}{53}{}%
+\contentsline {subsection}{\numberline {5.6.2}La Física como Mecanismo de Estabilización del Aprendizaje}{53}{}%
+\contentsline {subsection}{\numberline {5.6.3}Distribución No Uniforme de Mejoras}{54}{}%
+\contentsline {section}{\numberline {5.7}Síntesis de Resultados}{54}{}%
+\contentsline {subsection}{\numberline {5.7.1}Hallazgos Principales}{54}{}%
+\contentsline {subsection}{\numberline {5.7.2}Consistencia de Resultados}{55}{}%
+\contentsline {subsection}{\numberline {5.7.3}Direcciones para Análisis Futuro}{55}{}%
+\contentsline {section}{\numberline {5.8}Limitaciones del Estudio Actual}{55}{}%
+\contentsline {section}{\numberline {5.9}Reflexiones sobre el Enfoque Metodológico}{56}{}%
+\contentsline {subsection}{\numberline {5.9.1}Balance entre Rigor Físico y Pragmatismo Computacional}{56}{}%
+\contentsline {subsection}{\numberline {5.9.2}Generalización del Enfoque Metodológico}{56}{}%
+\contentsline {chapter}{\numberline {6}Conclusiones y Trabajo Futuro}{58}{}%
+\contentsline {section}{\numberline {6.1}Conclusiones}{58}{}%
+\contentsline {subsection}{\numberline {6.1.1}Sobre la Estrategia de Entrenamiento Dual}{58}{}%
+\contentsline {subsection}{\numberline {6.1.2}Sobre el Aprendizaje Simultáneo de Problemas Directo e Inverso}{59}{}%
+\contentsline {subsection}{\numberline {6.1.3}Sobre la Contribución de los Componentes de la Función de Pérdida}{59}{}%
+\contentsline {subsection}{\numberline {6.1.4}Sobre la Generalización del Enfoque Metodológico}{60}{}%
+\contentsline {subsection}{\numberline {6.1.5}Conclusiones Generales}{60}{}%
+\contentsline {section}{\numberline {6.2}Trabajo Futuro}{61}{}%
+\contentsline {subsection}{\numberline {6.2.1}Validación con Datos Reales}{61}{}%
+\contentsline {subsection}{\numberline {6.2.2}Avances Arquitectónicos}{61}{}%
+\contentsline {subsection}{\numberline {6.2.3}Extensión a Reconstrucción Tridimensional}{62}{}%
+\contentsline {subsection}{\numberline {6.2.4}Refinamiento de Modelos Físicos}{62}{}%
+\contentsline {subsection}{\numberline {6.2.5}Aplicación a Otros Problemas Inversos}{63}{}%
+\contentsline {subsection}{\numberline {6.2.6}Investigación en Transferencia de Conocimiento Físico}{63}{}%
+\contentsline {section}{\numberline {6.3}Consideraciones Finales}{63}{}%
+\contentsline {chapter}{\numberline {A}Apéndices}{65}{}%
+\contentsline {section}{\numberline {.1}Definiciones Matemáticas}{65}{}%
+\contentsline {subsection}{\numberline {.1.1}Funciones de Pérdida}{65}{}%
+\contentsline {subsubsection}{Error Cuadrático Medio (MSE)}{65}{}%
+\contentsline {subsubsection}{Índice de Similitud Estructural (SSIM)}{65}{}%
+\contentsline {subsubsection}{Similitud Coseno}{66}{}%
+\contentsline {subsection}{\numberline {.1.2}Términos y Conceptos Técnicos}{66}{}%
+\contentsline {subsubsection}{Arquitectura U-Net}{66}{}%
+\contentsline {subsubsection}{Delay and Sum (DAS)}{67}{}%
+\contentsline {subsubsection}{Time Reversal y Back Projection}{67}{}%
+\contentsline {subsubsection}{Physics-Informed Neural Networks (PINNs)}{67}{}%
+\contentsline {subsubsection}{Parámetro de Grüneisen}{67}{}%
+\contentsline {subsubsection}{Señales Chirp}{68}{}%

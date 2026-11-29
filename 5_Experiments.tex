@@ -1,9 +1,9 @@
 
-En este capítulo se presenta la evaluación experimental completa de la estrategia de entrenamiento propuesta basada en redes neuronales duales con supervisión física. Los experimentos se han diseñado meticulosamente para demostrar cómo esta metodología mejora el proceso de aprendizaje y conduce a soluciones más robustas, utilizando la reconstrucción fotoacústica como caso de estudio. Posteriormente, se analizan las implicaciones más amplias de estos hallazgos, contrastándolos con el estado actual del campo, y se discuten tanto las fortalezas como las limitaciones del enfoque propuesto.
+En este capítulo se presenta la evaluación númerica completa de la estrategia de entrenamiento propuesta basada en redes neuronales duales con supervisión física. Los experimentos se han diseñado meticulosamente para demostrar cómo esta metodología mejora el proceso de aprendizaje y conduce a soluciones más robustas, utilizando la reconstrucción fotoacústica como caso de estudio. Posteriormente, se analizan las implicaciones más amplias de estos hallazgos, contrastándolos con el estado actual del campo, y se discuten tanto las fortalezas como las limitaciones del enfoque propuesto.
 
 \section{Diseño Experimental}
 
-Esta sección describe el diseño experimental implementado para evaluar la efectividad de la estrategia de entrenamiento dual con supervisión física. Se detallan los conjuntos de datos utilizados, las configuraciones experimentales, las métricas de evaluación y el análisis del proceso de entrenamiento.
+Esta sección describe el diseño númerico implementado para evaluar la efectividad de la estrategia de entrenamiento dual con supervisión física. Se detallan los conjuntos de datos utilizados, las configuraciones experimentales, las métricas de evaluación y el análisis del proceso de entrenamiento.
 
 \subsection{Conjunto de Datos}
 
@@ -28,13 +28,13 @@ Se diseñaron experimentos para evaluar sistemáticamente la efectividad de la e
     FT No-Physical & 1.0 & 0.0 & 2.0 & 0.3 & Determinar la contribución específica de la supervisión física en el proceso de fine-tuning \\
     \hline
     \end{tabular}
-    \caption{Configuraciones experimentales para evaluar la estrategia de entrenamiento propuesta y sus componentes.}
+    \caption{Configuraciones experimentales para evaluar la estrategia de entrenamiento propuesta y sus componentes (ver \ref{sec:finetuning}).}
     \label{tab:experiments}
 \end{table}
 
 \subsection{Métricas de Evaluación}
 
-Para evaluar comprehensivamente los diferentes aspectos de la estrategia de entrenamiento, se implementaron cuatro categorías de métricas. En primer lugar, se utilizaron métricas de calidad de reconstrucción (MSE, MAE, NRMSE, PSNR, SSIM) para evaluar la precisión de las imágenes reconstruidas. Adicionalmente, se monitorizaron métricas de eficiencia de entrenamiento mediante curvas de convergencia y análisis de estabilidad. Para evaluar la transferencia de conocimiento, se analizó la evolución de las diferentes componentes de pérdida a lo largo del proceso de entrenamiento. Finalmente, se aplicaron pruebas estadísticas de significancia (t pareada, Wilcoxon) y se calculó el tamaño del efecto (d de Cohen) para validar la robustez de los resultados obtenidos.
+Para evaluar integralmente los diferentes aspectos de la estrategia de entrenamiento, se implementaron cuatro categorías de métricas. En primer lugar, se utilizaron métricas de calidad de reconstrucción (MSE, MAE, NRMSE, PSNR, SSIM) para evaluar la precisión de las imágenes reconstruidas. Adicionalmente, se monitorizaron métricas de eficiencia de entrenamiento mediante curvas de convergencia y análisis de estabilidad. Para evaluar la transferencia de conocimiento, se analizó la evolución de las diferentes componentes de pérdida a lo largo del proceso de entrenamiento. Finalmente, se aplicaron pruebas estadísticas de significancia (t pareada, Wilcoxon) y se calculó el tamaño del efecto (d de Cohen) para validar la robustez de los resultados obtenidos.
 
 \section{Análisis del Proceso de Entrenamiento Dual}
 
@@ -208,17 +208,23 @@ Para identificar patrones específicos en cómo los diferentes componentes de la
     \label{fig:scatter_plot_analysis}
 \end{figure}
 
-El análisis de dispersión, ilustrado en la Figura \ref{fig:scatter_plot_analysis}, revela patrones fundamentales sobre la robustez y adaptabilidad de la estrategia propuesta. Se observa una correlación negativa moderada entre la entropía de la imagen y la mejora en PSNR para todos los modelos (r=-0.16, r=-0.31, r=-0.13, respectivamente), indicando que la ganancia relativa tiende a disminuir a medida que aumenta la complejidad informacional de la imagen.
+El análisis de dispersión, ilustrado en la Figura \ref{fig:scatter_plot_analysis}, muestra la distribución de mejoras relativas en función de características de complejidad de las imágenes. Aunque los coeficientes de correlación obtenidos son bajos (r=-0.16, r=-0.31, r=-0.13 para PSNR; r=-0.04, r=0.07, r=0.05 para SSIM), el análisis proporciona información valiosa sobre el comportamiento del modelo.
 
-Particularmente relevante es el efecto estabilizador del componente físico. El modelo sin componente física (FT No-Physical) muestra la correlación negativa más pronunciada con la entropía (r=-0.31, p<0.001), evidenciando que la restricción física actúa como regularizador que incrementa la robustez frente a escenarios complejos. En ausencia de esta guía física, el modelo exhibe mayor sensibilidad a la variación en complejidad de entrada.
+\textbf{Observaciones principales sobre la variabilidad del rendimiento:}
 
-También se observan mejoras extraordinarias en casos específicos. El modelo FT Completo logra mejoras excepcionales (>40\% en PSNR, >200\% en SSIM) en casos particulares, demostrando que la estrategia dual puede provocar saltos cualitativos sustanciales en determinados escenarios, especialmente en el rango medio de densidad de bordes (0.05-0.10).
+\begin{itemize}
+    \item \textbf{Alta dispersión}: La sustancial dispersión vertical en ambos gráficos indica que las métricas simples de complejidad (entropía, densidad de bordes) no son predictores confiables del rendimiento del modelo. Esto sugiere que el rendimiento depende de características más complejas y específicas de cada imagen que no se capturan con estas métricas básicas.
 
-En contraste, el modelo FT No-Structural muestra numerosos casos por debajo de la línea de mejora cero, especialmente en imágenes de alta complejidad (entropía>4.0), confirmando el papel crítico de la pérdida estructural en la estabilidad general del proceso de aprendizaje.
+    \item \textbf{Casos excepcionales}: Se observan mejoras extraordinarias ($>$40\% en PSNR, $>$200\% en SSIM) en casos específicos para el modelo FT Completo, demostrando que la estrategia dual puede generar mejoras sustanciales en ciertos tipos de imágenes, aunque no de manera predecible basándose únicamente en la complejidad.
 
-La sustancial dispersión vertical en ambos gráficos, especialmente para FT Completo, revela que factores adicionales más allá de la simple complejidad o densidad de bordes influyen en el rendimiento del modelo. Esto sugiere que la arquitectura propuesta captura características más profundas y específicas en cada imagen que no pueden reducirse a métricas generales de complejidad.
+    \item \textbf{Estabilidad relativa}: El modelo FT No-Structural presenta mayor número de casos con rendimiento inferior (mejora negativa), particularmente visible en el gráfico de PSNR, lo que sugiere menor estabilidad en comparación con los otros enfoques.
 
-Esta distribución no uniforme de mejoras confirma que la estrategia de entrenamiento dual proporciona ventajas distintivas en función del tipo de imagen, elevando dramáticamente el límite superior de calidad alcanzable en casos específicos donde las restricciones físicas y estructurales proporcionan información complementaria durante el proceso de aprendizaje.
+    \item \textbf{Límites de las métricas de complejidad}: La ausencia de correlaciones fuertes indica que métricas como entropía y densidad de bordes son insuficientes para caracterizar la dificultad de reconstrucción fotoacústica, sugiriendo la necesidad de métricas más específicas al dominio.
+\end{itemize}
+
+\textbf{Interpretación}: La baja correlación observada no debe interpretarse como ausencia de efecto, sino como evidencia de que el rendimiento del modelo depende de factores más sutiles y específicos al problema fotoacústico que las métricas de complejidad general. Esto refuerza la importancia de evaluar modelos en datasets diversos y de desarrollar métricas de caracterización más apropiadas para imágenes fotoacústicas.
+
+Esta variabilidad en el rendimiento es consistente con la naturaleza mal condicionada del problema inverso fotoacústico, donde pequeñas variaciones en las características de entrada pueden resultar en diferencias significativas en la dificultad de reconstrucción.
 
 \section{Visualización de Resultados}
 
@@ -343,53 +349,34 @@ Este efecto estabilizador puede explicarse por el hecho de que la física del pr
 
 \subsection{Distribución No Uniforme de Mejoras}
 
-El análisis de dispersión reveló que las mejoras no se distribuyen uniformemente entre todos los casos de prueba. Mientras que la mayoría de los casos muestran mejoras moderadas (5-20\% en PSNR), existe un subconjunto significativo donde la mejora es sustancialmente mayor (superior al 30\%). Esta distribución no uniforme sugiere que el método propuesto no solo mejora el rendimiento promedio, sino que también eleva dramáticamente el límite superior de calidad alcanzable en ciertos casos específicos.
+El análisis de dispersión muestra una distribución heterogénea de mejoras entre los casos de prueba. Visualmente se pueden observar casos con mejoras modestas (5-20\% en PSNR) junto con algunos casos que muestran mejoras más pronunciadas (superior al 30\%). Sin embargo, sin un análisis estadístico más profundo de esta distribución, es difícil establecer conclusiones firmes sobre la significancia de estos patrones.
 
-Adicionalmente, los datos indican que existen factores adicionales más allá de la simple complejidad o densidad de bordes que influyen en el rendimiento del modelo. La sustancial dispersión vertical en los gráficos de correlación, especialmente para el modelo de fine-tuning completo, revela que la arquitectura propuesta captura características más profundas y específicas en cada imagen que no pueden reducirse a métricas generales de complejidad.
+La alta dispersión observada en los gráficos de correlación sugiere que factores más complejos que las métricas básicas de complejidad (entropía, densidad de bordes) influyen en el rendimiento del modelo. Esta variabilidad podría reflejar características específicas del dominio fotoacústico que no se capturan adecuadamente con métricas de complejidad generales.
 
-Esta observación tiene implicaciones importantes para aplicaciones clínicas, donde la mejora significativa en casos particulares podría ser crítica para el diagnóstico preciso de condiciones específicas. La capacidad del modelo para lograr mejoras sustanciales en ciertos casos desafiantes podría traducirse en una mayor sensibilidad diagnóstica precisamente donde más se necesita.
+\textbf{Limitaciones del análisis}: Es importante reconocer que estas observaciones son principalmente descriptivas. Para establecer conclusiones más sólidas sobre los patrones de mejora y sus implicaciones, sería necesario realizar análisis estadísticos adicionales, incluyendo tests de significancia para la distribución de mejoras, análisis de clusters para identificar subgrupos de imágenes con características similares, y evaluación de métricas de complejidad más específicas al dominio fotoacústico.
 
-\section{Comparación con Métodos Alternativos}
+\section{Síntesis de Resultados}
 
-En esta sección, se discuten las ventajas y desventajas del enfoque propuesto en comparación con métodos alternativos en el campo de la reconstrucción fotoacústica, incluyendo métodos basados en datos, PINN tradicionales y enfoques híbridos.
+Esta sección presenta una síntesis de los principales hallazgos experimentales, preparando el terreno para el análisis más profundo que se desarrollará en el capítulo siguiente.
 
-\subsection{Ventajas sobre Métodos PINN Tradicionales}
+\subsection{Hallazgos Principales}
 
-Comparado con los métodos de Physics-Informed Neural Networks (PINN) tradicionales, nuestro enfoque ofrece varias ventajas significativas. En primer lugar, la eficiencia computacional es sustancialmente mayor. Mientras que los PINN tradicionales requieren la evaluación de derivadas durante el entrenamiento, lo que aumenta significativamente el costo computacional, nuestro enfoque dual aprende implícitamente la física del problema sin necesidad de calcular derivadas explícitamente. Esta diferencia se traduce en tiempos de entrenamiento más cortos y requisitos de memoria reducidos, facilitando la aplicación del método en escenarios con recursos computacionales limitados.
+Los experimentos realizados demostraron consistentemente la efectividad del enfoque de fine-tuning con supervisión física. Los resultados más significativos incluyen:
 
-Otra ventaja destacable es el balance estable de pérdidas que ofrece nuestra aproximación. Los PINN a menudo enfrentan desafíos durante el entrenamiento debido al desbalance entre los términos de pérdida física y de datos, como se discute en Zhou et al. \cite{zhou2020physics}. Nuestro enfoque de fine-tuning con supervisión física proporciona un mecanismo natural para equilibrar estas diferentes fuentes de información, permitiendo una convergencia más estable y resultados más consistentes.
+\begin{itemize}
+    \item \textbf{Mejoras cuantitativas sustanciales}: Reducción del 30.7\% en MSE, mejora del 18.9\% en MAE y incremento del 14.5\% en SSIM respecto al baseline.
+    \item \textbf{Complementariedad de componentes}: Los estudios de ablación revelaron que tanto el componente físico como el estructural son esenciales, con deterioros dramáticos al eliminar cualquiera de ellos.
+    \item \textbf{Estabilidad mejorada}: El modelo completo mostró menor sensibilidad a la complejidad de las imágenes comparado con las versiones ablativas.
+    \item \textbf{Calidad visual superior}: Mejora notable en la preservación de estructuras vasculares finas y reducción de artefactos.
+\end{itemize}
 
-La flexibilidad arquitectónica constituye una tercera ventaja fundamental. Al separar la reconstrucción y la supervisión física en dos redes independientes, nuestro enfoque permite mayor libertad en el diseño arquitectónico, posibilitando que cada red se especialice en su tarea específica. Esta separación de responsabilidades facilita la adaptación del método a diferentes escenarios y la experimentación con diversas arquitecturas para cada componente del sistema.
+\subsection{Consistencia de Resultados}
 
-\subsection{Ventajas sobre Métodos Puramente Basados en Datos}
+La robustez de los hallazgos se evidencia en la consistencia de las mejoras a través de diferentes métricas de evaluación y niveles de complejidad de imagen. Esta consistencia sugiere que el método propuesto aborda de manera efectiva múltiples aspectos del problema de reconstrucción fotoacústica, desde la precisión numérica hasta la calidad perceptual.
 
-En comparación con enfoques de deep learning que no incorporan restricciones físicas explícitas, nuestro método demostró ventajas significativas en términos de robustez, calidad de reconstrucción y consistencia física. La incorporación de conocimiento físico mejora notablemente la robustez del modelo frente a variaciones en la complejidad de la imagen, como lo evidencia la menor correlación negativa con la entropía de imagen en el modelo completo ($r=-0.16$) comparado con el modelo sin componente física ($r=-0.31$).
+\subsection{Direcciones para Análisis Futuro}
 
-El análisis visual demostró que nuestro enfoque preserva mejor las estructuras vasculares finas, que son particularmente importantes en aplicaciones clínicas. Esta mejora en la preservación de detalles estructurales se refleja cuantitativamente en el aumento del 14.5\% en la métrica SSIM, que es especialmente sensible a la similitud estructural entre imágenes.
-
-Adicionalmente, la incorporación de restricciones físicas contribuye significativamente a la reducción de artefactos en las imágenes reconstruidas, como se evidencia en los mapas de error y los perfiles de intensidad presentados anteriormente. La consistencia física impuesta por la red supervisora actúa como un filtro natural que penaliza reconstrucciones físicamente implausibles, reduciendo la aparición de características espurias y falsos positivos que podrían comprometer la interpretabilidad clínica de las imágenes.
-
-\subsection{Posicionamiento en el Estado del Arte}
-
-Nuestro enfoque se posiciona estratégicamente como un punto medio entre los métodos puramente basados en datos y los PINN tradicionales, ofreciendo un equilibrio óptimo entre eficiencia computacional, calidad de reconstrucción y consistencia física. A diferencia de los enfoques híbridos existentes que utilizan redes neuronales para post-procesar reconstrucciones obtenidas con métodos tradicionales \cite{guan2020fully}, nuestro método aprende directamente de los datos crudos, lo que potencialmente permite capturar relaciones más complejas entre las señales fotoacústicas y las imágenes reconstruidas.
-
-Esta posición intermedia en el espectro metodológico aprovecha lo mejor de ambos mundos: la capacidad de generalización y flexibilidad de los métodos basados en datos, y la consistencia física y robustez de los métodos basados en principios físicos. El resultado es un framework que no solo mejora el rendimiento cuantitativo, sino que también produce reconstrucciones cualitativamente superiores con mayor relevancia clínica potencial.
-
-\section{Implicaciones para la Reconstrucción Fotoacústica}
-
-Los hallazgos experimentales de este trabajo tienen implicaciones significativas para el campo de la reconstrucción fotoacústica, especialmente en el contexto de aplicaciones clínicas. La combinación de conocimiento físico y aprendizaje basado en datos no solo mejora la calidad de las imágenes reconstruidas, sino que también proporciona un marco robusto y flexible que puede adaptarse a diferentes escenarios clínicos.
-
-\subsection{Avances en Calidad de Reconstrucción}
-
-Los resultados experimentales demostraron mejoras sustanciales en todas las métricas de calidad evaluadas. La reducción del 30.7\% en MSE, mejora del 18.9\% en MAE y incremento del 14.5\% en SSIM representan avances significativos en el estado del arte de la reconstrucción fotoacústica. Estas mejoras son particularmente relevantes considerando que la reconstrucción fotoacústica representa un problema inverso mal condicionado donde pequeñas mejoras numéricas pueden traducirse en beneficios clínicos sustanciales.
-
-El análisis detallado de las métricas reveló además que las mejoras no se limitan a un aspecto particular de la calidad de imagen, sino que abarcan tanto la precisión numérica (MSE, MAE) como la calidad perceptual (SSIM, PSNR). Esta mejora global sugiere que el método propuesto aborda de manera efectiva múltiples aspectos del desafiante problema de reconstrucción fotoacústica.
-
-La consistencia de estas mejoras a través de diferentes configuraciones experimentales y niveles de complejidad de imagen demuestra la robustez del método propuesto y su potencial para aplicación en escenarios diversos. La capacidad del modelo para mantener un alto rendimiento incluso en casos complejos es especialmente prometedora para aplicaciones clínicas, donde la variabilidad anatómica y la presencia de patologías pueden incrementar significativamente la complejidad de las imágenes.
-
-\subsection{Potencial Aplicación Clínica}
-
-El análisis visual de los resultados reveló características con implicaciones directas para potenciales aplicaciones clínicas de la imagen fotoacústica. La preservación mejorada de estructuras vasculares finas observada en las reconstrucciones del modelo propuesto podría ser crucial para el diagnóstico de condiciones que afectan la microvasculatura, como la retinopatía diabética o ciertos tipos de cáncer donde los cambios en el patrón vascular constituyen biomarcadores importantes.
+Los resultados presentados en este capítulo establecen una base sólida para el análisis más profundo que se desarrollará en el siguiente capítulo, donde se explorarán las implicaciones teóricas y prácticas de estos hallazgos, así como las limitaciones del enfoque propuesto.
 
 La notable disminución de artefactos y ruido de fondo en las imágenes reconstruidas podría mejorar significativamente la confiabilidad del diagnóstico basado en imágenes fotoacústicas. Esta reducción de artefactos es particularmente relevante en contextos clínicos, donde la presencia de características espurias puede conducir a interpretaciones erróneas y comprometer la precisión diagnóstica.
 
