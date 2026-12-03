@@ -115,7 +115,7 @@ El método propuesto se basa en un enfoque dual que combina dos redes neuronales
 \begin{figure}
     \centering
     \includegraphics[width=0.8\textwidth]{Images/arq.pdf}
-    \caption{Arquitectura de la red propuesta. La red reconstructora se entrena para aprender el mapeo directo de señales acústicas a imágenes fotoacústicas. La red supervisora se entrena para emular el proceso físico de generación de señales acústicas a partir de una imagen dada. Durante el proceso de fine-tuning, la red reconstructora se entrena para generar imágenes que, al ser procesadas por la red supervisora, produzcan señales acústicas consistentes con las mediciones originales.}
+    \caption{Arquitectura de la red propuesta. La red reconstructora se entrena para aprender el mapeo de señales acústicas a imágenes fotoacústicas (problema inverso). La red supervisora se entrena para emular el proceso físico de generación de señales acústicas a partir de una imagen dada (problema directo). Durante el proceso de fine-tuning, la red reconstructora se entrena para generar imágenes que, al ser procesadas por la red supervisora, produzcan señales acústicas consistentes con las mediciones originales.}
     \label{fig:fine-tuning}
 \end{figure}
 
@@ -130,7 +130,7 @@ Ambas redes siguen una arquitectura U-Net modificada que consiste en un codifica
 El preentrenamiento se realiza de manera independiente para cada red, estableciendo las capacidades básicas necesarias para el proceso de fine-tuning posterior.
 
 \subsubsection{Red Reconstructora}
-La red reconstructora se entrena para aprender el mapeo directo de señales acústicas a imágenes fotoacústicas. Durante esta fase, la red optimiza:
+La red reconstructora se entrena para aprender el mapeo de señales acústicas a imágenes fotoacústicas (problema inverso). Durante esta fase, la red optimiza:
 
 \begin{equation}
     \mathcal{L}_A = \text{MSE}(\hat{I}, I)

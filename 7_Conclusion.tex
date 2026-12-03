@@ -10,9 +10,9 @@ Nuestros experimentos confirman que la estrategia de entrenamiento dual propuest
 
 La separación del problema en dos redes complementarias (reconstructora y supervisora) permite una división natural del trabajo, donde cada red puede especializarse en su tarea específica. Esta especialización facilita el aprendizaje, ya que cada red puede adaptar su arquitectura y proceso de optimización a las particularidades de su objetivo concreto. Adicionalmente, esta separación proporciona mayor flexibilidad arquitectónica y conceptual que los enfoques monolíticos tradicionales.
 
-El proceso de fine-tuning con supervisión física facilita la transferencia efectiva de conocimiento físico, como lo evidencia la mejora del 30.7\% en MSE y del 14.5\% en SSIM respecto al modelo baseline. Esta transferencia de conocimiento ocurre de manera gradual y estable, como se observó en el análisis de las dinámicas de entrenamiento, donde identificamos tres fases distintivas: inicial, estabilización y convergencia. Esta progresión estructurada permite que la red reconstructora incorpore paulatinamente las restricciones físicas sin comprometer la calidad visual de las reconstrucciones.
+El proceso de fine-tuning con supervisión física facilita la transferencia efectiva de conocimiento físico, como lo evidencia la mejora del 30.7\% en MSE y del 14.5\% en SSIM respecto al modelo baseline. La mejora es estadísticamente significativa en las cinco métricas (prueba t pareada sobre 1,500 imágenes de prueba, $p < 0.001$). En el análisis de las dinámicas de entrenamiento, el fine-tuning se estabiliza alrededor de la época 30 y la pérdida directa se mantiene baja durante todo el proceso, de modo que la red reconstructora incorpora el término físico sin deteriorar la reconstrucción. La pérdida física termina cerca de 0.060, el nivel del error de la propia red supervisora (0.0588), que marca el límite de la física que este esquema puede transmitir.
 
-Un aspecto particularmente destacable es que el enfoque propuesto mantiene una eficiencia computacional comparable a métodos puramente basados en datos, mientras incorpora restricciones físicas significativas. A diferencia de los PINN tradicionales, que requieren la evaluación explícita de derivadas durante el entrenamiento, nuestro método aprende implícitamente la física del problema a través de la red supervisora, evitando así la sobrecarga computacional asociada al cálculo de derivadas.
+Por diseño, el enfoque propuesto agrega al entrenamiento solo una pasada hacia adelante por la red supervisora congelada. A diferencia de los PINN tradicionales, que requieren la evaluación explícita de derivadas durante el entrenamiento, nuestro método aprende implícitamente la física del problema a través de la red supervisora. Esta ventaja en costo es un argumento de diseño: en este trabajo no se midió el costo computacional ni se comparó con una PINN.
 
 \subsection{Sobre el Aprendizaje Simultáneo de Problemas Directo e Inverso}
 
@@ -32,7 +32,7 @@ El componente físico actúa principalmente como regularizador y estabilizador d
 
 Por otro lado, el componente estructural demostró ser crucial para la preservación de detalles finos y características perceptuales. La drástica caída en SSIM, de una mejora del 14.5\% a apenas 0.5\% cuando se elimina este componente, evidencia su papel fundamental en la calidad visual de las reconstrucciones. Esta preservación de detalles estructurales es particularmente relevante en el contexto de imágenes vasculares, donde las estructuras finas pueden contener información diagnóstica crítica.
 
-Quizás el hallazgo más significativo es la interacción sinérgica entre ambos componentes, que produce un efecto multiplicativo en lugar de meramente aditivo. Esta sinergia se manifiesta claramente en los resultados experimentales, donde la mejora del modelo completo (30.7\% en MSE) supera ampliamente la suma de las mejoras individuales de los modelos ablacionados (2.8\% + 2.1\%). Este comportamiento sugiere que ambos componentes no solo son complementarios, sino que se potencian mutuamente, creando un sistema de supervisión dual donde las restricciones físicas y estructurales se refuerzan recíprocamente.
+El tercer hallazgo es la interacción entre ambos componentes. La mejora del modelo completo (30.7\% en MSE) supera la suma de las mejoras de los modelos ablacionados (2.8\% y 2.1\%), y el modelo completo supera a cada ablación con $p < 0.001$ en las cinco métricas. Este comportamiento sugiere que ambos componentes se refuerzan. Como proviene de una sola corrida de entrenamiento por configuración, se presenta como una observación de este experimento que falta confirmar con varias semillas.
 
 \subsection{Sobre la Generalización del Enfoque Metodológico}
 
@@ -46,7 +46,7 @@ Los principios de balance entre restricciones físicas y estructurales, identifi
 
 \subsection{Conclusiones Generales}
 
-Como conclusión general, esta investigación demuestra que la incorporación adecuada de conocimiento físico en arquitecturas de deep learning puede mejorar significativamente la calidad de reconstrucción en problemas inversos mal condicionados. El enfoque propuesto logra un equilibrio efectivo entre el aprendizaje basado en datos y la incorporación de restricciones físicas, sin incurrir en la complejidad computacional de los métodos tradicionales como PINN.
+Como conclusión general, esta investigación demuestra que la incorporación adecuada de conocimiento físico en arquitecturas de deep learning puede mejorar significativamente la calidad de reconstrucción en problemas inversos mal condicionados. El enfoque propuesto logra un equilibrio efectivo entre el aprendizaje basado en datos y la incorporación de restricciones físicas, sin escribir el residuo de la ecuación diferencial en la función de pérdida, como hacen los métodos PINN. Estos resultados se obtuvieron con datos sintéticos y un entrenamiento por configuración, y deben leerse con ese alcance.
 
 La estrategia de entrenamiento dual desarrollada ofrece ventajas tanto en calidad de reconstrucción como en consistencia física, posicionándose como una alternativa viable a los métodos existentes en el campo de la reconstrucción fotoacústica. Las mejoras cuantitativas observadas se traducen en beneficios cualitativos significativos, particularmente en la preservación de estructuras finas y la reducción de artefactos, aspectos críticos para la aplicabilidad clínica de la imagen fotoacústica.
 
@@ -63,6 +63,12 @@ Una extensión natural y prioritaria de este trabajo sería validar la metodolog
 Un aspecto crucial de esta validación sería determinar si las mejoras observadas en datos simulados se traducen efectivamente en beneficios clínicos tangibles. La traducción de mejoras cuantitativas en métricas como MSE o SSIM a beneficios diagnósticos reales requeriría estudios de validación clínica en colaboración con especialistas médicos, quienes podrían evaluar el impacto de las mejoras en la calidad de imagen sobre la precisión diagnóstica.
 
 Para facilitar esta transición de datos simulados a reales, sería necesario desarrollar estrategias de adaptación domain-specific que mejoren la transferencia entre ambos dominios. Técnicas como domain adaptation o transfer learning podrían emplearse para adaptar modelos preentrenados con datos simulados a las características específicas de datos reales, permitiendo aprovechar el conocimiento adquirido durante la fase de simulación mientras se ajustan los modelos a las particularidades de los datos experimentales.
+
+\subsection{Uso Directo del Modelo Físico y Validación Estadística}
+
+La pérdida física del fine-tuning está acotada por el error de la red supervisora. Una extensión inmediata es usar el modelo de espacio de estados de Lang et al. \cite{Lang2017} directamente en la función de pérdida, en lugar de la red supervisora, y comparar si la reconstrucción mejora. Ese modelo es una recursión de estados formada por operaciones matriciales (sección \ref{sec:simulacion}), por lo que en principio puede implementarse de forma diferenciable y ocupar el lugar de la red supervisora sin cambiar el resto del esquema.
+
+También queda pendiente repetir los experimentos con varias semillas para estimar la variabilidad entre corridas, y agregar una comparación en calidad y costo computacional con una PINN y con métodos clásicos de reconstrucción.
 
 \subsection{Avances Arquitectónicos}
 

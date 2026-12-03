@@ -10,6 +10,7 @@
 \contentsline {table}{\numberline {4.3}{\ignorespaces Hiperparámetros del entrenamiento supervisado}}{30}{}%
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {5.1}{\ignorespaces Configuraciones experimentales para evaluar la estrategia de entrenamiento propuesta y sus componentes (ver \ref {sec:finetuning}).}}{37}{}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Resultados comparativos de rendimiento entre diferentes configuraciones de fine-tuning. Los mejores resultados se muestran en negrita.}}{44}{}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Resultados comparativos de rendimiento entre diferentes configuraciones de fine-tuning (media ± desviación estándar sobre las 1,500 imágenes de prueba). Los mejores resultados se muestran en negrita.}}{44}{}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Prueba t pareada entre el baseline y el fine-tuning completo sobre las 1,500 imágenes de prueba. La diferencia es FT-Completo menos Baseline; $d_z$ es la d de Cohen para muestras pareadas. En las cinco métricas $p < 0.001$, tanto con la prueba t como con la prueba de rangos con signo de Wilcoxon.}}{45}{}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

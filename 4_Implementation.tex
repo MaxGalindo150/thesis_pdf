@@ -79,7 +79,7 @@ Durante la fase de preentrenamiento, tanto la red reconstructora como la supervi
 
 El scheduler ReduceLROnPlateau se configuró para monitorear la pérdida de validación, reduciendo el learning rate por un factor de 0.5 después de 5 épocas sin mejora significativa. Esta estrategia adaptativa permite que el entrenamiento supere mesetas de convergencia local, manteniendo una tasa de aprendizaje óptima a lo largo del proceso de optimización.
 
-Como se observa en los perfiles de entrenamiento (Figura~\ref{fig:pretraining_dynamics}), la dinámica de aprendizaje difiere significativamente entre ambas redes. La red reconstructora presenta una rápida convergencia inicial ($>$85\% en las primeras 20 épocas), mientras que la red supervisora muestra una convergencia más lenta y valores de pérdida finales aproximadamente 8 veces mayores (MSE validación: 0.0588 vs 0.0070). Esta asimetría evidencia la mayor dificultad inherente al problema inverso de supervisión, justificando el enfoque de entrenamiento dual propuesto.
+Como se observa en los perfiles de entrenamiento (Figura~\ref{fig:pretraining_dynamics}), la dinámica de aprendizaje difiere significativamente entre ambas redes. La red reconstructora presenta una rápida convergencia inicial ($>$85\% en las primeras 20 épocas), mientras que la red supervisora muestra una convergencia más lenta y valores de pérdida finales aproximadamente 8 veces mayores (MSE validación: 0.0588 vs 0.0070). Esta asimetría indica que el problema directo (de imagen a señal) resultó más difícil de aprender para esta arquitectura.
 
 \paragraph{Fine-tuning}
 
@@ -150,8 +150,8 @@ Este enfoque permitió crear un conjunto de datos sintético de 5,000 imágenes 
 El preentrenamiento de ambas redes se realizó de manera independiente utilizando conjuntos de datos específicos para cada una:
 
 \begin{itemize}
-    \item \textbf{Red reconstructora}: Se entrenó con pares compuestos por señales fotoacústicas simuladas (entrada) e imágenes originales (objetivo), aprendiendo el mapeo directo del dominio de señales al dominio de imágenes.
-    \item \textbf{Red supervisora}: Se entrenó con el mapeo inverso ---imágenes como entrada y señales fotoacústicas como objetivo--- aprendiendo a emular el proceso físico de generación de señales.
+    \item \textbf{Red reconstructora}: Se entrenó con pares compuestos por señales fotoacústicas simuladas (entrada) e imágenes originales (objetivo), aprendiendo el mapeo del dominio de señales al dominio de imágenes (problema inverso).
+    \item \textbf{Red supervisora}: Se entrenó con el mapeo opuesto, el problema directo ---imágenes como entrada y señales fotoacústicas como objetivo--- aprendiendo a emular el proceso físico de generación de señales.
 \end{itemize}
 
 En ambos casos, se implementó una división del dataset en proporción 80\%-20\% para entrenamiento y validación, respectivamente. El proceso de entrenamiento se monitorizó mediante múltiples métricas para evaluar el progreso cualitativo y cuantitativo.
@@ -191,12 +191,11 @@ El fine-tuning opera mediante un flujo de datos dual que distingue entre supervi
 
 \subsubsection{Dinámicas de Convergencia y Transferencia de Conocimiento}
 
-El proceso exhibe tres fases distintivas de aprendizaje:
+El proceso exhibe dos etapas, que se analizan en el capítulo 5 (Figura~\ref{fig:finetuning_dynamics}):
 
 \begin{itemize}
-    \item \textbf{Fase de Exploración (épocas 1-20)}: Alta volatilidad en $\mathcal{L}_{physical}$ mientras la red explora el espacio de soluciones físicamente consistentes
-    \item \textbf{Fase de Estabilización (épocas 20-60)}: Reducción gradual de todas las componentes de pérdida con establecimiento de patrones de transferencia
-    \item \textbf{Fase de Convergencia (épocas 60-100)}: Estabilización del equilibrio entre reconstrucción visual y consistencia física
+    \item \textbf{Etapa de ajuste (épocas 1-30)}: Oscilaciones en todas las componentes de pérdida, concentradas en las primeras 10 épocas, mientras la red incorpora el término físico.
+    \item \textbf{Etapa estable (épocas 30-100)}: Todas las componentes se estabilizan. $\mathcal{L}_{physical}$ queda cerca de 0.060, valor que coincide con el error de validación de la red supervisora (0.0588).
 \end{itemize}
 
 \subsubsection{Validación mediante Estudios de Ablación}

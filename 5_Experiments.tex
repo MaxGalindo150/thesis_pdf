@@ -7,7 +7,7 @@ Esta sección describe el diseño númerico implementado para evaluar la efectiv
 
 \subsection{Conjunto de Datos}
 
-Para la experimentación se utilizó un conjunto de datos sintético derivado de imágenes de vasos sanguíneos de retina. El procedimiento de generación de datos consistió en la selección de un dataset público de imágenes de retina con diferentes patrones vasculares, que posteriormente fue ampliado mediante técnicas de aumento de datos hasta obtener 13,000 muestras. Finalmente, se generaron las señales fotoacústicas correspondientes utilizando el modelo físico de espacio de estados propuesto por Lang et al. \cite{Lang2017}. Este enfoque permitió crear un conjunto de datos de entrenamiento suficientemente grande mientras se mantenía la consistencia física entre las imágenes y sus correspondientes señales fotoacústicas.
+Para la experimentación se utilizó un conjunto de datos sintético derivado de imágenes de vasos sanguíneos de retina. El procedimiento de generación de datos consistió en la selección de un dataset público de imágenes de retina con diferentes patrones vasculares, que posteriormente fue ampliado mediante técnicas de aumento de datos hasta obtener 13,000 muestras. Finalmente, se generaron las señales fotoacústicas correspondientes utilizando el modelo físico de espacio de estados propuesto por Lang et al. \cite{Lang2017}. Este enfoque permitió crear un conjunto de datos de entrenamiento suficientemente grande mientras se mantenía la consistencia física entre las imágenes y sus correspondientes señales fotoacústicas. El conjunto se dividió en 80\% para entrenamiento y 20\% para validación. Las métricas finales que se reportan en este capítulo se calcularon sobre un conjunto de prueba independiente de 1,500 imágenes.
 
 \subsection{Configuración de Experimentos}
 
@@ -59,30 +59,32 @@ El análisis del preentrenamiento independiente de cada red revela dinámicas de
         \caption{Red supervisora}
         \label{fig:supervisor_pretraining}
     \end{subfigure}
-    \caption{Evolución de las pérdidas durante el entrenamiento de las redes duales: (a) Reconstructora exhibe una rápida disminución inicial de la pérdida de entrenamiento, generando una brecha significativa con la validación; (b) Supervisora muestra menor divergencia entre curvas pero alcanza valores de pérdida más altos (MSE validación: 0.0588 vs 0.0070 en (a)), evidenciando la mayor dificultad inherente al problema inverso de supervisión.}
+    \caption{Evolución de las pérdidas durante el entrenamiento de las redes duales: (a) Reconstructora exhibe una rápida disminución inicial de la pérdida de entrenamiento, generando una brecha significativa con la validación; (b) Supervisora muestra menor divergencia entre curvas pero alcanza valores de pérdida más altos (MSE validación: 0.0588 vs 0.0070 en (a)), lo que indica que el problema directo (de imagen a señal) resultó más difícil de aprender para esta arquitectura.}
     \label{fig:pretraining_dynamics}
 \end{figure}
 
 Como se observa en la Figura \ref{fig:pretraining_dynamics}, la red reconstructora presenta una rápida convergencia inicial en la pérdida de entrenamiento, con una tasa de descenso superior al 85\% en las primeras 20 épocas. Sin embargo, la pérdida de validación muestra un comportamiento más conservador, estabilizándose en un MSE de 0.0070. Esta brecha persistente de aproximadamente 15\% de diferencia relativa sugiere un posible overfitting moderado, a pesar de las estrategias de augmentación de datos implementadas. No obstante, el MSE final demuestra una reconstrucción efectiva con un error inferior al 1\% en escala normalizada.
 
-En contraste, la red supervisora exhibe una dinámica de entrenamiento completamente distinta. Se observa una convergencia prematura alrededor de la época 80, con un MSE de validación de 0.0588, aproximadamente 8 veces mayor que el de la red reconstructora. La brecha entre entrenamiento y validación es menor al 5\%, lo que descarta el overfitting pero sugiere limitaciones intrínsecas del problema inverso, caracterizado por el mapeo no lineal de señal a imagen. La proximidad de las curvas con un error elevado apunta a un posible underfitting, indicando que podría beneficiarse de una arquitectura con mayor capacidad modelizadora.
+En contraste, la red supervisora exhibe una dinámica de entrenamiento completamente distinta. Se observa una convergencia prematura alrededor de la época 80, con un MSE de validación de 0.0588, aproximadamente 8 veces mayor que el de la red reconstructora. La brecha entre entrenamiento y validación es menor al 5\%, lo que descarta el overfitting pero sugiere que a esta arquitectura le resultó más difícil aprender el problema directo, es decir, generar la señal completa a partir de la imagen. La proximidad de las curvas con un error elevado apunta a un posible underfitting, indicando que podría beneficiarse de una arquitectura con mayor capacidad modelizadora.
+
+Este error es necesario para interpretar el resto del capítulo. La red supervisora es un simulador aprendido y aproximado del proceso físico, y su error acota la información física que puede transmitir a la red reconstructora durante el fine-tuning.
 
 Esta marcada diferencia en las dinámicas de entrenamiento subraya la asimetría fundamental entre los problemas directo e inverso en el dominio fotoacústico, y justifica plenamente el enfoque de entrenamiento dual propuesto en este trabajo.
 
 \subsection{Dinámica de Transferencia de Conocimiento en el Fine-tuning}
 
-La Figura \ref{fig:finetuning_dynamics} ilustra la evolución de las diferentes componentes de pérdida durante el proceso de fine-tuning con supervisión física, revelando un patrón de transferencia de conocimiento secuencial.
+La Figura \ref{fig:finetuning_dynamics} ilustra la evolución de las diferentes componentes de pérdida durante el proceso de fine-tuning con supervisión física.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\textwidth]{images_2/perdidas_entrenamiento_finetuning.png}
-    \caption{Evolución de las componentes de pérdida durante el fine-tuning completo. Obsérvese cómo la pérdida física inicialmente alta se reduce progresivamente mientras la red aprende a incorporar el conocimiento físico sin comprometer la calidad de reconstrucción directa.}
+    \caption{Evolución de las componentes de pérdida durante el fine-tuning completo. Arriba, la pérdida total de entrenamiento y validación; abajo, las componentes directa y física. La pérdida física se estabiliza cerca de 0.060, valor próximo al error de validación de la red supervisora (0.0588), mientras la pérdida directa se mantiene baja durante todo el proceso.}
     \label{fig:finetuning_dynamics}
 \end{figure}
 
-El proceso de fine-tuning puede dividirse en tres fases claramente diferenciadas. Durante la fase inicial (épocas 1-20), se observa una alta volatilidad en la pérdida física (oscilando entre 0.4-0.5) mientras la red comienza a incorporar las restricciones físicas, manteniendo relativamente estable la pérdida directa. En la fase de estabilización (épocas 20-60), se produce una reducción gradual y más estable de la pérdida física hasta aproximadamente 0.2, indicando que la red está aprendiendo a balancear efectivamente las restricciones físicas con la calidad visual. Finalmente, en la fase de convergencia (épocas 60-100), todas las componentes de pérdida se estabilizan, con la pérdida física convergiendo a aproximadamente 0.13, demostrando un equilibrio efectivo entre reconstrucción visual y consistencia física.
+El proceso de fine-tuning muestra dos etapas. En las primeras 10 épocas hay oscilaciones en todas las componentes, con un pico en la época 9 en el que la pérdida física sube de 0.062 a cerca de 0.075. A partir de ahí las curvas se suavizan y el entrenamiento se estabiliza alrededor de la época 30. La pérdida directa se mantiene baja durante todo el proceso (cerca de 0.004), lo que indica que agregar el término físico no deterioró la reconstrucción.
 
-Este patrón de evolución evidencia cómo la estrategia de fine-tuning facilita una transferencia gradual y efectiva del conocimiento físico a la red reconstructora, permitiendo que ésta incorpore restricciones físicas sin comprometer la calidad visual de las reconstrucciones.
+La pérdida física termina cerca de 0.060. Ese valor casi coincide con el error de validación de la propia red supervisora (0.0588) y constituye su piso: el término físico se calcula con un simulador aprendido y no puede bajar más que el error de ese simulador. En consecuencia, la supervisión física transmite la física con la precisión que tenga la red supervisora, punto que se retoma en las limitaciones del estudio.
 
 Para visualizar holísticamente el impacto del proceso de fine-tuning en todas las métricas simultáneamente, la Figura \ref{fig:radar_plot} presenta un diagrama de radar donde cada eje representa una métrica diferente, y el área total cubierta por el polígono indica la mejora global en la calidad de reconstrucción.
 
@@ -161,21 +163,21 @@ El análisis también revela una contribución asimétrica de los componentes. L
 Adicionalmente, los experimentos de ablación demuestran la complementariedad entre componentes, revelando que ninguno de ellos por sí solo puede replicar el rendimiento del modelo completo. La mejora en MSE cae drásticamente de 30.7\% a 2.8\% y 2.1\% al eliminar los componentes físico y estructural, respectivamente, evidenciando su naturaleza complementaria y la importancia de su incorporación conjunta.
 
 \begin{table}[htbp]
-    \centering
+    \centering\small\setlength{\tabcolsep}{4pt}
     \begin{tabular}{lccccc}
     \hline
     \textbf{Modelo} & \textbf{MSE} & \textbf{MAE} & \textbf{NRMSE} & \textbf{PSNR} & \textbf{SSIM} \\
     \hline
-    Baseline & 0.004 ± 0.003 & 0.04 ± 0.010 & 0.070 ± 0.020 & 24.984 ± 2.424 & 0.633 ± 0.141 \\
+    Baseline & 0.0038 ± 0.0030 & 0.038 ± 0.014 & 0.070 ± 0.023 & 24.984 ± 2.424 & 0.633 ± 0.141 \\
     \hline
-    FT-Completo & \textbf{0.003 ± 0.002} & \textbf{0.031 ± 0.011} & \textbf{0.059 ± 0.018} & \textbf{26.477 ± 2.371} & \textbf{0.724 ± 0.132} \\
+    FT-Completo & \textbf{0.0026 ± 0.0017} & \textbf{0.031 ± 0.011} & \textbf{0.059 ± 0.018} & \textbf{26.477 ± 2.371} & \textbf{0.725 ± 0.132} \\
     \hline
-    FT-No-Physical & 0.004 ± 0.003 & 0.036 ± 0.015 & 0.069 ± 0.024 & 25.265 ± 2.715 & 0.685 ± 0.157 \\
+    FT-No-Physical & 0.0037 ± 0.0031 & 0.036 ± 0.015 & 0.069 ± 0.024 & 25.266 ± 2.715 & 0.685 ± 0.157 \\
     \hline
-    FT-No-Structural & 0.004 ± 0.003 & 0.036 ± 0.014 & 0.069 ± 0.024 & 25.167 ± 2.589 & 0.636 ± 0.142 \\
+    FT-No-Structural & 0.0037 ± 0.0031 & 0.036 ± 0.014 & 0.069 ± 0.024 & 25.167 ± 2.589 & 0.637 ± 0.142 \\
     \hline
     \end{tabular}
-    \caption{Resultados comparativos de rendimiento entre diferentes configuraciones de fine-tuning. Los mejores resultados se muestran en negrita.}
+    \caption{Resultados comparativos de rendimiento entre diferentes configuraciones de fine-tuning (media ± desviación estándar sobre las 1,500 imágenes de prueba). Los mejores resultados se muestran en negrita.}
     \label{tab:metrics_comparative}
 \end{table}
 
@@ -187,15 +189,42 @@ En segundo lugar, para las métricas de calidad perceptual (PSNR y SSIM), que ap
 
 Finalmente, en términos de estabilidad y consistencia, la desviación estándar en todas las métricas es considerablemente menor para el FT-Completo (por ejemplo, ±0.0017 en MSE frente a ±0.0031 para los modelos ablacionados), evidenciando que la combinación de componentes no solo mejora el rendimiento promedio sino que también incrementa la robustez y consistencia de las reconstrucciones.
 
+\subsection{Significancia Estadística}
+
+Para verificar que las diferencias de la Tabla \ref{tab:metrics_comparative} no se deben a la variabilidad entre imágenes, se aplicaron pruebas pareadas sobre las métricas por imagen del conjunto de prueba ($n = 1{,}500$): cada imagen se reconstruyó con las cuatro configuraciones y se compararon sus métricas una a una. La Tabla \ref{tab:paired_tests} resume la comparación entre el baseline y el fine-tuning completo.
+
+\begin{table}[htbp]
+    \centering\small\setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lccccc}
+    \hline
+    \textbf{Métrica} & \textbf{Diferencia media} & \textbf{IC 95\%} & $t$ & $d_z$ & \textbf{Imágenes que mejoran} \\
+    \hline
+    MSE & $-0.00117$ & $[-0.00127,\,-0.00107]$ & $-22.85$ & $-0.59$ & 91.6\% \\
+    MAE & $-0.00716$ & $[-0.00747,\,-0.00684]$ & $-44.91$ & $-1.16$ & 97.3\% \\
+    NRMSE & $-0.01107$ & $[-0.01165,\,-0.01048]$ & $-37.14$ & $-0.96$ & 91.6\% \\
+    PSNR (dB) & $1.492$ & $[1.435,\,1.550]$ & $51.01$ & $1.32$ & 91.6\% \\
+    SSIM & $0.0915$ & $[0.0872,\,0.0958]$ & $41.60$ & $1.07$ & 94.3\% \\
+    \hline
+    \end{tabular}
+    \caption{Prueba t pareada entre el baseline y el fine-tuning completo sobre las 1,500 imágenes de prueba. La diferencia es FT-Completo menos Baseline; $d_z$ es la d de Cohen para muestras pareadas. En las cinco métricas $p < 0.001$, tanto con la prueba t como con la prueba de rangos con signo de Wilcoxon.}
+    \label{tab:paired_tests}
+\end{table}
+
+La mejora es estadísticamente significativa en las cinco métricas ($p < 0.001$), y la prueba de Wilcoxon, que no supone normalidad, lleva a la misma conclusión ($|z| > 31$ en todos los casos). El tamaño del efecto va de medio en MSE ($d_z = -0.59$) a grande en MAE, PSNR y SSIM ($|d_z| > 1$). El error cuadrático mejora en 91.6\% de las imágenes.
+
+El fine-tuning completo también supera a cada ablación con $p < 0.001$ en las cinco métricas: frente a la configuración sin término físico el MSE mejora en 90.1\% de las imágenes ($d_z = -0.54$), y frente a la configuración sin término estructural, en 92.5\% ($d_z = -0.55$). Las ablaciones, por su parte, difieren del baseline de forma significativa pero con efectos pequeños en MSE ($|d_z| \leq 0.15$), y mejoran el MSE en apenas 55.9\% y 52.1\% de las imágenes.
+
+Estas pruebas miden la variabilidad entre imágenes de un mismo entrenamiento. Cada configuración se entrenó una sola vez, con una semilla, por lo que no cuantifican la variabilidad entre corridas.
+
 \subsection{Implicaciones para la Reconstrucción Fotoacústica}
 
 Los resultados cuantitativos validan las observaciones cualitativas de las curvas de entrenamiento analizadas previamente. La aparente ventaja en las curvas de validación de los modelos ablacionados (Min Val Loss: 0.0019 y 0.0002) no se traduce en mejores métricas de evaluación, confirmando la hipótesis del sobreajuste a características superficiales.
 
-Particularmente relevante es la observación de que la combinación sinérgica de los componentes físico y estructural produce un efecto multiplicativo en lugar de meramente aditivo, con mejoras porcentuales que superan ampliamente la suma de las mejoras individuales (30.7\% vs. 2.8\%+2.1\%). Esta sinergia constituye una de las contribuciones centrales de este trabajo.
+Particularmente relevante es la observación de que el efecto de usar juntos los componentes físico y estructural es mayor que la suma de usarlos por separado (30.7\% de mejora en MSE frente a 2.8\% y 2.1\%). Este resultado proviene de una sola corrida de entrenamiento por configuración, por lo que se presenta como una observación de este experimento y no como una propiedad general del método.
 
 Adicionalmente, la degradación más severa en SSIM al eliminar el componente estructural (de 14.5\% a 0.5\%) y la mayor caída en NRMSE al eliminar el componente físico (de 15.8\% a 2.0\%) confirman la especialización funcional de cada componente: el estructural optimiza la coherencia visual mientras que el físico garantiza la fidelidad cuantitativa.
 
-Estos resultados cuantitativos proporcionan evidencia concluyente de que la estrategia de fine-tuning completo no solo mejora significativamente el rendimiento absoluto, sino que también ofrece un balance óptimo entre fidelidad visual y consistencia física, validando la hipótesis central de esta investigación.
+Estos resultados cuantitativos indican que la estrategia de fine-tuning completo mejora de forma significativa el rendimiento en el conjunto de prueba y ofrece el mejor balance entre fidelidad visual y consistencia física de las configuraciones evaluadas, lo que respalda la hipótesis central de esta investigación.
 
 \subsection{Análisis de Dispersión de Casos}
 
@@ -339,7 +368,7 @@ Los hallazgos experimentales obtenidos a lo largo de este trabajo proporcionan u
 
 Uno de los hallazgos más significativos de este trabajo es la evidencia empírica de la complementariedad entre el conocimiento físico y el aprendizaje basado en datos. Los experimentos de ablación demostraron claramente que la eliminación de cualquiera de los componentes principales (físico o estructural) resulta en un deterioro sustancial del rendimiento. La mejora en MSE cae drásticamente de 30.7\% a 2.8\% y 2.1\% al eliminar los componentes físico y estructural, respectivamente. De manera similar, la calidad perceptual, medida por SSIM, muestra una sensibilidad particular al componente estructural, con una caída de mejora del 14.5\% a apenas 0.5\% cuando se elimina este componente.
 
-Estos resultados validan la hipótesis central de este trabajo: el conocimiento físico y el aprendizaje basado en datos ofrecen restricciones complementarias que, cuando se combinan adecuadamente, producen un efecto multiplicativo en lugar de meramente aditivo. Esta sinergia puede interpretarse desde una perspectiva de regularización: el conocimiento físico actúa como un regularizador implícito que guía el proceso de aprendizaje hacia soluciones físicamente plausibles, mientras que el aprendizaje basado en datos permite capturar patrones complejos que serían difíciles de modelar explícitamente mediante ecuaciones físicas.
+Estos resultados respaldan la hipótesis central de este trabajo: el conocimiento físico y el aprendizaje basado en datos ofrecen restricciones complementarias que, en este experimento, producen juntas una mejora mayor que la suma de las mejoras por separado. Esta complementariedad puede interpretarse desde una perspectiva de regularización: el conocimiento físico actúa como un regularizador implícito que guía el proceso de aprendizaje hacia soluciones físicamente plausibles, mientras que el aprendizaje basado en datos permite capturar patrones complejos que serían difíciles de modelar explícitamente mediante ecuaciones físicas.
 
 \subsection{La Física como Mecanismo de Estabilización del Aprendizaje}
 
@@ -349,22 +378,22 @@ Este efecto estabilizador puede explicarse por el hecho de que la física del pr
 
 \subsection{Distribución No Uniforme de Mejoras}
 
-El análisis de dispersión muestra una distribución heterogénea de mejoras entre los casos de prueba. Visualmente se pueden observar casos con mejoras modestas (5-20\% en PSNR) junto con algunos casos que muestran mejoras más pronunciadas (superior al 30\%). Sin embargo, sin un análisis estadístico más profundo de esta distribución, es difícil establecer conclusiones firmes sobre la significancia de estos patrones.
+El análisis de dispersión muestra una distribución heterogénea de mejoras entre los casos de prueba. Visualmente se pueden observar casos con mejoras modestas (5-20\% en PSNR) junto con algunos casos que muestran mejoras más pronunciadas (superior al 30\%). Las pruebas pareadas de la Tabla \ref{tab:paired_tests} establecen que la mejora promedio es significativa; lo que queda sin explicar es por qué unas imágenes mejoran más que otras.
 
 La alta dispersión observada en los gráficos de correlación sugiere que factores más complejos que las métricas básicas de complejidad (entropía, densidad de bordes) influyen en el rendimiento del modelo. Esta variabilidad podría reflejar características específicas del dominio fotoacústico que no se capturan adecuadamente con métricas de complejidad generales.
 
-\textbf{Limitaciones del análisis}: Es importante reconocer que estas observaciones son principalmente descriptivas. Para establecer conclusiones más sólidas sobre los patrones de mejora y sus implicaciones, sería necesario realizar análisis estadísticos adicionales, incluyendo tests de significancia para la distribución de mejoras, análisis de clusters para identificar subgrupos de imágenes con características similares, y evaluación de métricas de complejidad más específicas al dominio fotoacústico.
+\textbf{Limitaciones del análisis}: Las observaciones sobre la distribución de mejoras son descriptivas. Para explicar qué tipo de imágenes se benefician más sería necesario un análisis adicional, por ejemplo un análisis de clusters para identificar subgrupos de imágenes con características similares y la evaluación de métricas de complejidad más específicas al dominio fotoacústico.
 
 \section{Síntesis de Resultados}
 
-Esta sección presenta una síntesis de los principales hallazgos experimentales, preparando el terreno para el análisis más profundo que se desarrollará en el capítulo siguiente.
+Esta sección presenta una síntesis de los principales hallazgos experimentales, antes de discutir las limitaciones del estudio y el enfoque metodológico en las secciones finales del capítulo.
 
 \subsection{Hallazgos Principales}
 
 Los experimentos realizados demostraron consistentemente la efectividad del enfoque de fine-tuning con supervisión física. Los resultados más significativos incluyen:
 
 \begin{itemize}
-    \item \textbf{Mejoras cuantitativas sustanciales}: Reducción del 30.7\% en MSE, mejora del 18.9\% en MAE y incremento del 14.5\% en SSIM respecto al baseline.
+    \item \textbf{Mejoras cuantitativas sustanciales}: Reducción del 30.7\% en MSE, mejora del 18.9\% en MAE e incremento del 14.5\% en SSIM respecto al baseline, con $p < 0.001$ en las cinco métricas (prueba t pareada, $n = 1{,}500$).
     \item \textbf{Complementariedad de componentes}: Los estudios de ablación revelaron que tanto el componente físico como el estructural son esenciales, con deterioros dramáticos al eliminar cualquiera de ellos.
     \item \textbf{Estabilidad mejorada}: El modelo completo mostró menor sensibilidad a la complejidad de las imágenes comparado con las versiones ablativas.
     \item \textbf{Calidad visual superior}: Mejora notable en la preservación de estructuras vasculares finas y reducción de artefactos.
@@ -376,7 +405,7 @@ La robustez de los hallazgos se evidencia en la consistencia de las mejoras a tr
 
 \subsection{Direcciones para Análisis Futuro}
 
-Los resultados presentados en este capítulo establecen una base sólida para el análisis más profundo que se desarrollará en el siguiente capítulo, donde se explorarán las implicaciones teóricas y prácticas de estos hallazgos, así como las limitaciones del enfoque propuesto.
+Los resultados presentados hasta aquí sirven de base para las secciones siguientes, donde se discuten las limitaciones del enfoque propuesto y sus implicaciones metodológicas.
 
 La notable disminución de artefactos y ruido de fondo en las imágenes reconstruidas podría mejorar significativamente la confiabilidad del diagnóstico basado en imágenes fotoacústicas. Esta reducción de artefactos es particularmente relevante en contextos clínicos, donde la presencia de características espurias puede conducir a interpretaciones erróneas y comprometer la precisión diagnóstica.
 
@@ -392,6 +421,12 @@ Otra limitación importante concierne al modelo físico utilizado para la genera
 
 Desde la perspectiva arquitectónica, los experimentos se realizaron utilizando una arquitectura U-Net específica para ambas redes. Aunque esta arquitectura ha demostrado ser efectiva para tareas de segmentación y reconstrucción, el error relativamente alto observado en la red supervisora sugiere que podría no ser óptima para capturar completamente la física del problema fotoacústico. Esta observación señala la posibilidad de mejoras adicionales mediante la exploración de arquitecturas alternativas más adecuadas para modelar la propagación de ondas acústicas.
 
+Relacionada con lo anterior está la precisión de la física que se transmite. La red supervisora tiene un error de validación propio de 0.0588 y la pérdida física del fine-tuning no baja de ese nivel (cerca de 0.060). El método transmite la física con la precisión que tenga ese simulador aprendido, y no con la del modelo de espacio de estados con el que se generaron los datos.
+
+Los resultados provienen de un solo entrenamiento por configuración, con una semilla. Las diferencias son estadísticamente significativas sobre las 1,500 imágenes de prueba, pero no se repitió el entrenamiento para estimar cuánto varían los resultados entre corridas. Esto afecta en particular a la comparación entre el modelo completo y las ablaciones.
+
+Finalmente, no se midió el costo computacional del método ni se comparó su calidad de reconstrucción con una PINN o con métodos clásicos como la retroproyección o el \textit{time reversal}. La ventaja en costo frente a las PINN se sostiene con un argumento de diseño (no se evalúan derivadas de la ecuación de onda durante el entrenamiento) y queda pendiente su medición.
+
 \section{Reflexiones sobre el Enfoque Metodológico}
 
 El enfoque metodológico propuesto en este trabajo representa una innovación significativa en la incorporación de conocimiento físico en redes neuronales para la reconstrucción fotoacústica. Al combinar una red reconstructora con una red supervisora que aprende implícitamente la física del problema, logramos un balance efectivo entre la precisión cuantitativa y la calidad perceptual de las imágenes reconstruidas.
@@ -400,7 +435,7 @@ El enfoque metodológico propuesto en este trabajo representa una innovación si
 
 Uno de los desafíos fundamentales en la incorporación de física en redes neuronales es encontrar el balance adecuado entre el rigor físico y el pragmatismo computacional. Los PINN tradicionales priorizan el rigor físico al incorporar las ecuaciones diferenciales directamente en la función de pérdida, pero a costa de una mayor complejidad computacional. En contraste, los enfoques puramente basados en datos priorizan la eficiencia computacional a expensas de la consistencia física.
 
-Nuestro enfoque dual representa un compromiso pragmático que busca capturar lo mejor de ambos mundos: la consistencia física y la eficiencia computacional. Al utilizar una red supervisora que aprende implícitamente la física del problema, evitamos la necesidad de calcular derivadas explícitamente, reduciendo significativamente el costo computacional mientras mantenemos un nivel aceptable de consistencia física.
+Nuestro enfoque dual representa un compromiso pragmático que busca capturar lo mejor de ambos mundos: la consistencia física y la eficiencia computacional. Al utilizar una red supervisora que aprende implícitamente la física del problema, evitamos la necesidad de calcular derivadas explícitamente durante el entrenamiento, mientras mantenemos un nivel aceptable de consistencia física. Cabe precisar que esta ventaja en costo es un argumento de diseño: en este trabajo no se midieron tiempos de entrenamiento ni consumo de memoria frente a una PINN.
 
 Este balance representa una contribución metodológica importante que podría inspirar enfoques similares en otros dominios donde la incorporación de conocimiento físico es deseable pero computacionalmente desafiante. La estrategia de utilizar una red especializada para capturar implícitamente la física del problema ofrece un camino prometedor para la integración de conocimiento físico en modelos de aprendizaje profundo sin los inconvenientes computacionales asociados a la incorporación explícita de ecuaciones diferenciales.
 
